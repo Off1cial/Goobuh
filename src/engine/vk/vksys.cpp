@@ -1,0 +1,155 @@
+#include "engine/vk/vksys.h"
+
+#include "core/error.h"
+#include "engine/vk/vk_adapter.h"
+#include "engine/vk/vk_instance.h"
+#include <SDL3/SDL_vulkan.h>
+#include <vulkan/vulkan_core.h>
+
+VulkanSystem::VulkanSystem( const char* pTitle, uint16_t window_width, uint16_t window_height )
+{
+    Initialise( pTitle, window_width, window_height );
+}
+
+bool VulkanSystem::Initialise(const char *pTitle, uint16_t window_width, uint16_t window_height)
+{
+    if (!InitWindow( pTitle, window_width, window_height))
+        return false;
+    
+    if (!InitInstance())
+        return false;
+
+    if (!InitSurfaceKHR())
+        return false;
+
+    if (!InitDevice())
+        return false;
+
+#ifdef _DEBUG
+    printf("Successfully created vulkan system\n");
+#endif
+
+    return true;
+}
+
+bool VulkanSystem::InitWindow(const char *title, int width, int height)
+{
+    if (!SDL_Init( SDL_INIT_VIDEO ))
+    {
+        Error( ERROR_SDL "Failed to initialise video\n" );
+        return false;
+    }
+    
+    m_window = SDL_CreateWindow( title, width, height, SDL_WINDOW_VULKAN);
+    if (nullptr == m_window)
+    {
+        Error( ERROR_SDL "Failed to create SDL window\n");
+        return false;
+    }
+    
+
+    return true;
+}
+
+bool VulkanSystem::InitInstance()
+{
+    // Get SDL extensions
+    uint32_t num_extensions = 0;
+    const char* const* extensions = SDL_Vulkan_GetInstanceExtensions(&num_extensions);
+
+    VkApplicationInfo appInfo{};
+    appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+    appInfo.apiVersion = c_api_version;
+    appInfo.applicationVersion = VK_MAKE_VERSION(1, 4, 0);
+    appInfo.engineVersion = VK_MAKE_VERSION(1, 4, 0);
+    appInfo.pEngineName = "Engine";
+    appInfo.pApplicationName = "Application";
+
+    VkInstanceCreateInfo createInfo{};
+    createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+    createInfo.pApplicationInfo = &appInfo;
+    createInfo.enabledExtensionCount = num_extensions;
+    createInfo.ppEnabledExtensionNames = extensions;
+    // None for now
+    createInfo.enabledLayerCount = 0;
+    
+
+    VkResult  instance_result = m_instance.build( &createInfo );
+    if (instance_result != VK_SUCCESS)
+    {
+        Error( ERROR_VULKAN "Failed to create vulkan instance\n" );
+        return false;
+    }
+
+    printf("Vulkan instance created\n");
+    return true;
+}
+
+bool VulkanSystem::InitSurfaceKHR()
+{
+    if (!SDL_Vulkan_CreateSurface( m_window, m_instance.handle(), nullptr, &m_surface))
+    {
+        Error( ERROR_VULKAN, "Failed to craete vulkan surface\n");
+        return false;
+    }
+    return true;
+}
+
+
+bool VulkanSystem::InitDevice()
+{
+
+    VulkanAdapterFeatures features{};
+
+    features.feat14.maintenance5 = VK_TRUE;
+    features.feat13.synchronization2 = VK_TRUE;
+    features.feat13.dynamicRendering = VK_TRUE;
+    features.feat12.bufferDeviceAddress = VK_TRUE;
+    features.feat11.shaderDrawParameters = VK_TRUE;
+    // Dynamic State 3 Features
+    features.featDS3.extendedDynamicState3DepthClampEnable = VK_TRUE;
+    features.featDS3.extendedDynamicState3PolygonMode = VK_TRUE;
+    features.featDS3.extendedDynamicState3RasterizationSamples = VK_TRUE;
+    features.featDS3.extendedDynamicState3SampleMask = VK_TRUE;
+    features.featDS3.extendedDynamicState3AlphaToCoverageEnable = VK_TRUE;
+    features.featDS3.extendedDynamicState3AlphaToOneEnable = VK_TRUE;
+    features.featDS3.extendedDynamicState3LogicOpEnable = VK_TRUE;
+    features.featDS3.extendedDynamicState3ColorBlendEnable = VK_TRUE;
+    features.featDS3.extendedDynamicState3ColorWriteMask = VK_TRUE;
+    // Vertex Input Dynamic State Features
+    features.featVertexInput.vertexInputDynamicState = VK_TRUE;
+    // Dsecriptor Heap Features
+    features.featDescHeap.descriptorHeap = VK_TRUE;
+
+    VulkanAdapterRequirements requirements{};
+
+    requirements.miniumm_api_version = c_api_version;
+    requirements.surface = m_surface;
+    requirements.required_features = &features;
+
+    requirements.required_extensions = 
+    {
+        VK_EXT_SHADER_OBJECT_EXTENSION_NAME,
+        VK_EXT_DESCRIPTOR_HEAP_EXTENSION_NAME,
+        VK_EXT_DESCRIPTOR_BUFFER_EXTENSION_NAME, // Bindless descriptors
+        VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_EXTENSION_NAME,
+        VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME,
+    };
+
+   // VulkanAdapterSelector selector;
+   // m_device = selector.select(m_instance.adapters(), requirements);
+    m_device = m_instance.select_adapter(requirements);
+
+    if (!m_device)
+    {
+        Error( ERROR_VULKAN "Failed to find a physical device with the requested specifications\n");
+        return false;
+    }
+    
+#ifdef _DEBUG
+    printf("Vulkan system has chosen the physical device: %s\n", m_device.value().device_name());
+#endif
+    
+
+    return true;
+}

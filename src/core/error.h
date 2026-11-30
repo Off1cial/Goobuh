@@ -8,6 +8,7 @@ extern "C" {
 
 #define ERROR_SHADERCOMPILE "[ShaderCompilation]: "
 #define ERROR_VULKAN "[Vulkan]: "
+#define ERROR_SDL "[SDL3]: "
 
 void Error (const char* fmt, ...);
 

@@ -56,6 +56,21 @@ public:
         return *this;
     }
 
+    operator bool()
+    {
+        return m_object != nullptr;
+    }
+
+    // This might have to go for security?
+    // Or just return the value
+    const T& value() const {
+        if (!m_object)
+        {
+            // Something..
+        }
+        return *m_object;
+    }
+
 
 private:
 

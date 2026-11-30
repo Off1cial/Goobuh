@@ -1,0 +1,73 @@
+#ifndef VKDEVICE_H
+#define VKDEVICE_H
+
+#include <vulkan/vulkan.h>
+#include <vulkan/vulkan_core.h>
+#include "engine/vk/vk_instance.h"
+#include "engine/vk/vk_adapter.h"
+
+#include "engine/vk/vk_buffer.h"
+#include "engine/vk/vk_descriptor.h"
+
+
+struct VulkanDeviceQueue
+{
+    VkQueue handle = VK_NULL_HANDLE;
+    uint32_t family = UINT32_MAX;
+    uint32_t index = UINT32_MAX;
+
+    void wait_for_idle(){ vkQueueWaitIdle(handle); }
+};
+
+
+struct VulkanDeviceQueueSet
+{
+    VulkanDeviceQueue graphics;
+    VulkanDeviceQueue transfer;
+};
+
+
+// Vulkan logical device
+class VulkanDevice : public RcObject
+{
+public:
+    VulkanDevice(
+            Rc<VulkanInstance>& instance,
+            Rc<VulkanAdapter>&  adapter
+            );
+
+    ~VulkanDevice();
+
+    
+    void wait_for_idle();
+
+    VkDevice handle() const {
+        return m_handle;
+    }
+
+    Rc<VulkanInstance> instance() const {
+        return m_instance;
+    }
+
+    Rc<VulkanAdapter> adapter() const {
+        return m_adapter;
+    }
+
+    Rc<VulkanDescriptorPool> create_descriptor_pool();
+    Rc<VulkanBuffer> create_buffer(...); // arguments not implemented yet
+    
+
+
+private:
+    VkDevice m_handle = VK_NULL_HANDLE;
+    
+    Rc<VulkanInstance> m_instance;
+    Rc<VulkanAdapter> m_adapter;
+
+    VulkanDeviceQueueSet m_queues{};
+    
+    VulkanDeviceQueue get_queue( uint32_t family, uint32_t index ) const;
+
+};
+
+#endif

@@ -4,7 +4,7 @@
 #include "math/vector.h"
 #include "core/parser.h"
 #include "core/util/rc.h"
-#include "engine/vk/vk.h"
+#include "engine/vk/vksys.h"
 #include "core/assert.h"
 
 #include "core/util/utlfile.h"
@@ -20,7 +20,6 @@ int main(int argc, char *argv[])
 
     Vector my_vec(0.2, 1.0f, 2.0f);
    
-    //CVulkanSystem vksys( "Vulkan Renderer", 640, 480);
     
     Rc<RcObject> my_p = new RcObject;
     Rc<RcObject> second(my_p);
@@ -84,7 +83,7 @@ int main(int argc, char *argv[])
         printf("Element %d: %d\n", i, utlvector[i]);
     }
 
-
-
+    
+    VulkanSystem vk("Renderer", 800, 600);
     return 0;
 }
