@@ -2,6 +2,7 @@
 #define __RC_H__
 
 #include "core/defs.h"
+#include "core/assert.h"
 #include <atomic>
 #include <cstdint>
 
@@ -56,6 +57,12 @@ public:
         return *this;
     }
 
+    T* operator->() const
+    {
+        Assert( m_object != nullptr );
+        return m_object;
+    }
+
     operator bool()
     {
         return m_object != nullptr;
@@ -87,7 +94,7 @@ private:
                 delete m_object;
     }
 
-    T* m_object;
+    T* m_object = nullptr;
 };
 
 #endif

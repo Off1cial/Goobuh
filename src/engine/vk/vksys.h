@@ -5,6 +5,7 @@
 #include <vulkan/vulkan_core.h>
 
 #include "engine/vk/vk_instance.h"
+#include "engine/vk/vk_device.h"
 
 
 class VulkanSystem
@@ -23,11 +24,16 @@ private:
 
     bool InitInstance();
     bool InitSurfaceKHR();
+    bool InitAdapter();
     bool InitDevice();
 
+
 private:
-    VulkanInstance m_instance;
-    Rc<VulkanAdapter> m_device;
+    Rc<VulkanInstance> m_instance;
+    // Physical device
+    Rc<VulkanAdapter> m_adapter;
+    // Logical device
+    Rc<VulkanDevice> m_device;
 
     VkSurfaceKHR m_surface;
 

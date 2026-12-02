@@ -33,10 +33,11 @@ class VulkanDevice : public RcObject
 public:
     VulkanDevice(
             Rc<VulkanInstance>& instance,
-            Rc<VulkanAdapter>&  adapter
+            Rc<VulkanAdapter>&  adapter,
+            VkSurfaceKHR surface
             );
 
-    ~VulkanDevice();
+    ~VulkanDevice() = default;
 
     
     void wait_for_idle();
@@ -51,6 +52,10 @@ public:
 
     Rc<VulkanAdapter> adapter() const {
         return m_adapter;
+    }
+
+    const VulkanDeviceQueueSet& queues() const {
+        return m_queues;
     }
 
     Rc<VulkanDescriptorPool> create_descriptor_pool();

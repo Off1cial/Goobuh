@@ -11,7 +11,7 @@
 
 class VulkanAdapter;
 
-class VulkanInstance
+class VulkanInstance : public RcObject
 {
 public:
     VulkanInstance() = default;

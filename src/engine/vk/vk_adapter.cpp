@@ -108,6 +108,8 @@ bool VulkanAdapter::supports_features(
     return true;
 }
 
+
+
 VulkanQueueFamilies VulkanAdapter::find_queue_familes(VkSurfaceKHR surface) const
 {
     Assert( surface != VK_NULL_HANDLE );
@@ -145,6 +147,8 @@ VulkanQueueFamilies VulkanAdapter::find_queue_familes(VkSurfaceKHR surface) cons
             families.present = i;
 
     }
+
+
     return families;
 }
 

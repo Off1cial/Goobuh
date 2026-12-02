@@ -134,7 +134,9 @@ public:
     [[nodiscard]] const char* device_name() const {
         return m_properties.properties.deviceName;
     }
-
+    
+    
+    uint32_t find_queue_family( VkQueueFlags mask, VkQueueFlags flags ) const;
     VulkanQueueFamilies find_queue_familes( VkSurfaceKHR surface ) const;
 
     bool supports_extension( const char* name ) const;
@@ -149,9 +151,12 @@ private:
     };
     VulkanAdapterFeatures m_features{};
 
-    std::vector<VkExtensionProperties> m_extensions;
+    std::vector<VkQueueFamilyProperties> m_queue_families{};
+    std::vector<VkExtensionProperties> m_extensions{};
 private:
     void queryDeviceProperties();
+
+
 };
 
 class VulkanAdapterSelector

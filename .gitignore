@@ -1,4 +1,6 @@
 build/
+build-vs/
+.vs/
 .cache/
 .vscode/
 .idea/

@@ -22,8 +22,12 @@ bool VulkanSystem::Initialise(const char *pTitle, uint16_t window_width, uint16_
     if (!InitSurfaceKHR())
         return false;
 
-    if (!InitDevice())
+    if (!InitAdapter())
         return false;
+
+    //if (!InitDevice())
+     //   return false;
+
 
 #ifdef _DEBUG
     printf("Successfully created vulkan system\n");
@@ -73,8 +77,8 @@ bool VulkanSystem::InitInstance()
     // None for now
     createInfo.enabledLayerCount = 0;
     
-
-    VkResult  instance_result = m_instance.build( &createInfo );
+    m_instance = new VulkanInstance();
+    VkResult  instance_result = m_instance->build( &createInfo );
     if (instance_result != VK_SUCCESS)
     {
         Error( ERROR_VULKAN "Failed to create vulkan instance\n" );
@@ -87,7 +91,7 @@ bool VulkanSystem::InitInstance()
 
 bool VulkanSystem::InitSurfaceKHR()
 {
-    if (!SDL_Vulkan_CreateSurface( m_window, m_instance.handle(), nullptr, &m_surface))
+    if (!SDL_Vulkan_CreateSurface( m_window, m_instance->handle(), nullptr, &m_surface))
     {
         Error( ERROR_VULKAN, "Failed to craete vulkan surface\n");
         return false;
@@ -96,7 +100,7 @@ bool VulkanSystem::InitSurfaceKHR()
 }
 
 
-bool VulkanSystem::InitDevice()
+bool VulkanSystem::InitAdapter()
 {
 
     VulkanAdapterFeatures features{};
@@ -136,20 +140,27 @@ bool VulkanSystem::InitDevice()
         VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME,
     };
 
-   // VulkanAdapterSelector selector;
-   // m_device = selector.select(m_instance.adapters(), requirements);
-    m_device = m_instance.select_adapter(requirements);
+    m_adapter = m_instance->select_adapter(requirements);
 
-    if (!m_device)
+    if (!m_adapter)
     {
         Error( ERROR_VULKAN "Failed to find a physical device with the requested specifications\n");
         return false;
     }
     
 #ifdef _DEBUG
-    printf("Vulkan system has chosen the physical device: %s\n", m_device.value().device_name());
+    printf("Vulkan system has chosen the physical device: %s\n", m_adapter.value().device_name());
 #endif
     
 
     return true;
+}
+
+
+bool VulkanSystem::InitDevice()
+{
+    m_device = new VulkanDevice( m_instance, m_adapter, m_surface );
+
+
+
 }

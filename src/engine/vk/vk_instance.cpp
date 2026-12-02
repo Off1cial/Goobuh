@@ -104,7 +104,7 @@ Rc<VulkanAdapter> VulkanInstance::select_adapter(const VulkanAdapterRequirements
     for ( Rc<VulkanAdapter>& pAdapter : m_adapters )
     {
         if ( m_selector.select( m_adapters, requirements ))
-            return Rc(pAdapter);
+            return pAdapter;
     }
     return ptr;
 }
