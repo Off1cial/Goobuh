@@ -8,6 +8,7 @@
 
 #include "engine/vk/vk_buffer.h"
 #include "engine/vk/vk_descriptor.h"
+#include "engine/vk/vk_memory.h"
 
 
 struct VulkanDeviceQueue
@@ -66,6 +67,8 @@ public:
 private:
     VkDevice m_handle = VK_NULL_HANDLE;
     
+    VulkanMemoryAllocator* m_alloc = nullptr;
+
     Rc<VulkanInstance> m_instance;
     Rc<VulkanAdapter> m_adapter;
 

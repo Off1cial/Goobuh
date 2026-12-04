@@ -1,14 +1,12 @@
 #include <stdio.h>
 
 #include "core/util/utlvector.h"
-#include "math/vector.h"
-#include "core/parser.h"
-#include "core/util/rc.h"
 #include "engine/vk/vksys.h"
-#include "core/assert.h"
 
-#include "core/util/utlfile.h"
-#include "core/util/utlmemory.h"
+#include "math/simd.h"
+
+
+
 
 int main(int argc, char *argv[])
 {
@@ -18,53 +16,41 @@ int main(int argc, char *argv[])
     printf("No debug!\n");
     #endif
 
-    Vector my_vec(0.2, 1.0f, 2.0f);
    
-    
-    Rc<RcObject> my_p = new RcObject;
-    Rc<RcObject> second(my_p);
+    SIMDProcessor processor; 
 
-    Parser my_parser("test.txt", false);
-    
-    int test = 0;
-    while(my_parser.ReadInt(&test))
+    float a[16], b[16];
+    for (int i = 0; i < 16; i++)
     {
-        printf("Read: %d\n", test);
+        a[i] = i + 1;
+        b[i] = i - 1;
     }
 
-    char my_string[64];
-    if (my_parser.ReadString (my_string, 64))
+    float c[16];
+    printf("Passed in %p, %p, %p\n", a, b, c );
+    processor.add_avx512(a, b, c, 16 );
+
+
+    for (int i = 0; i < 43; i ++)
     {
-        printf("Read string: %s\n", my_string);
+        printf("%f ", a[i]);
+    }   
+    printf("\n");
+
+
+    for (int i = 0; i < 43; i ++)
+    {
+        printf("%f ", b[i]);
     }
 
-    if (my_parser.ReadVector(my_vec))
+    printf("\n");
+
+    for (int i = 0; i < 43; i ++)
     {
-        printf(Vec2String(my_vec));
+        printf("%f ", c[i]);
     }
 
-
-    CUtlFile test_file("test.txt", CUtlFileMode::rb);
-    test_file.DebugPrint();
-
-#if  0
-    
-    int my_numbers[] = { 1, 2, 3, 4, 5 };
-    CUtlMemory<int> my_block( my_numbers, 5, 1.5f );
-
-    my_block[3] = 54;
-    for (int i = 0; i < my_block.Size(); i++)
-    {
-        printf("Alloc %d = %d\n", i, my_block[i]);
-    }
-
-    my_block.Grow(); 
-
-    for (int i = 0; i < my_block.Size(); i++)
-    {
-        printf("Alloc %d = %d\n", i, my_block[i]);
-    }
-#endif
+    printf("\n");
     
     CUtlVector<int> utlvector( 4, 2.0f );
     

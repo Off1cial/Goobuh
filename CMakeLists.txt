@@ -47,7 +47,7 @@ if(UNIX)
     target_link_libraries(build_flags INTERFACE m)
 endif()
 target_compile_options(build_flags INTERFACE
-    $<$<COMPILE_LANGUAGE:C, CXX>:-Wall;-Wextra>
+    $<$<COMPILE_LANGUAGE:C, CXX>:-Wall;-Wextra;>
 )
 
 
@@ -127,6 +127,7 @@ file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/*.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/*.asm"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/math/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.asm"
