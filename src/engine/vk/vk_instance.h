@@ -15,10 +15,18 @@ class VulkanInstance : public RcObject
 {
 public:
     VulkanInstance() = default;
-    ~VulkanInstance() = default;
+    ~VulkanInstance();
 
     VkInstance handle() const {
         return m_handle;
+    }
+
+    uint32_t api_version() const {
+        return m_api_version;
+    }
+
+    VkInstanceCreateInfo info() const {
+        return m_info;
     }
 
     operator bool() const { return m_handle != VK_NULL_HANDLE; }
@@ -33,6 +41,10 @@ private:
     VulkanAdapterSelector m_selector;
 
     VkInstance m_handle = VK_NULL_HANDLE;
+    uint32_t m_api_version = VK_API_VERSION_1_4;
+        
+    VkInstanceCreateInfo m_info{};
+
     std::vector<Rc<VulkanAdapter>> m_adapters;
 
     std::vector<VkLayerProperties> m_supported_layers{};

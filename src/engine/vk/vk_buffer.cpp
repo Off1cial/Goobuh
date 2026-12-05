@@ -33,6 +33,8 @@ VulkanBuffer::VulkanBuffer(
         &m_handle.memory.allocation,
         &m_handle.memory.info
     );
+
+    DebugPrint("VulkanBuffer created\n");
 }
 
 VulkanBuffer::~VulkanBuffer()
@@ -41,4 +43,5 @@ VulkanBuffer::~VulkanBuffer()
         return;
 
     vmaDestroyBuffer(m_alloc->vma_allocator(), m_handle.handle, m_handle.memory.allocation);
+    DebugPrint("Vulkanbuffer destroyed\n");
 }

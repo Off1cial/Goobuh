@@ -90,8 +90,66 @@ struct VulkanAdapterFeatures
         featDescHeap.pNext = nullptr;
     }
 
-    VulkanAdapterFeatures(const VulkanAdapterFeatures&) = delete;
-    VulkanAdapterFeatures& operator=(const VulkanAdapterFeatures&) = delete;
+    VulkanAdapterFeatures(const VulkanAdapterFeatures& other)
+    {
+        feat2 = other.feat2;
+        feat11 = other.feat11;
+        feat12 = other.feat12;
+        feat13 = other.feat13;
+        feat14 = other.feat14;
+
+        featDS3 = other.featDS3;
+        featShaderObject = other.featShaderObject;
+        featVertexInput = other.featVertexInput;
+        featDescHeap = other.featDescHeap;
+
+        rebuild_chain();
+    }
+
+    VulkanAdapterFeatures& operator=(const VulkanAdapterFeatures& other)
+    {
+        if (this == &other)
+            return *this;
+
+        feat2 = other.feat2;
+        feat11 = other.feat11;
+        feat12 = other.feat12;
+        feat13 = other.feat13;
+        feat14 = other.feat14;
+
+        featDS3 = other.featDS3;
+        featShaderObject = other.featShaderObject;
+        featVertexInput = other.featVertexInput;
+        featDescHeap = other.featDescHeap;
+
+        rebuild_chain();
+
+        return *this;
+    }
+
+    void rebuild_chain()
+    {
+        feat2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+        feat11.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES;
+        feat12.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+        feat13.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+        feat14.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES;
+
+        featDS3.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT;
+        featShaderObject.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OBJECT_FEATURES_EXT;
+        featVertexInput.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_INPUT_DYNAMIC_STATE_FEATURES_EXT;
+        featDescHeap.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_HEAP_FEATURES_EXT;
+
+        feat2.pNext = &feat11;
+        feat11.pNext = &feat12;
+        feat12.pNext = &feat13;
+        feat13.pNext = &feat14;
+        feat14.pNext = &featDS3;
+        featDS3.pNext = &featShaderObject;
+        featShaderObject.pNext = &featVertexInput;
+        featVertexInput.pNext = &featDescHeap;
+        featDescHeap.pNext = nullptr;
+    }
 };
 
 struct VulkanAdapterRequirements
@@ -102,7 +160,7 @@ struct VulkanAdapterRequirements
     VkPhysicalDeviceType preferred_type = VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU;
 
     std::vector<const char*> required_extensions;
-    VulkanAdapterFeatures *required_features;
+    VulkanAdapterFeatures required_features;
 
     VkFormatFeatureFlags2 required_format{};
 
@@ -131,11 +189,26 @@ public:
         return m_features;
     }
 
+    [[nodiscard]] const std::vector<VkExtensionProperties>& extensions() const {
+        return m_extensions;
+    }
+
+    [[nodiscard]] uint32_t extension_count() const {
+        return m_extensions.size();
+    }
+
     [[nodiscard]] const char* device_name() const {
         return m_properties.properties.deviceName;
     }
-    
-    
+   
+    VulkanAdapterRequirements& requirements() {
+        return m_requirements;
+    }
+
+    void set_requirements( const VulkanAdapterRequirements& requirements ){
+        m_requirements = requirements;
+    }
+
     uint32_t find_queue_family( VkQueueFlags mask, VkQueueFlags flags ) const;
     VulkanQueueFamilies find_queue_familes( VkSurfaceKHR surface ) const;
 
@@ -149,14 +222,13 @@ private:
     VkPhysicalDeviceProperties2 m_properties{
         .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2
     };
-    VulkanAdapterFeatures m_features{};
+    VulkanAdapterFeatures m_features{}; // The features the device can offer
+    VulkanAdapterRequirements m_requirements{}; // The features we actually use
 
     std::vector<VkQueueFamilyProperties> m_queue_families{};
     std::vector<VkExtensionProperties> m_extensions{};
 private:
     void queryDeviceProperties();
-
-
 };
 
 class VulkanAdapterSelector

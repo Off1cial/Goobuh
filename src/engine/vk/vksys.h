@@ -12,13 +12,18 @@ class VulkanSystem
 {
 public:
     VulkanSystem( const char* pTitle, uint16_t window_width, uint16_t window_height );
-    ~VulkanSystem()  = default;
+    ~VulkanSystem();
 
     bool Initialise( const char *pTitle, uint16_t window_width, uint16_t window_height );
 
+    Rc<VulkanDevice> device() const {
+        return m_device;
+    }
     
 
     void operator=( VulkanSystem& ) = delete;
+
+
 private:
     bool InitWindow( const char* title, int width, int height );
 
@@ -26,8 +31,6 @@ private:
     bool InitSurfaceKHR();
     bool InitAdapter();
     bool InitDevice();
-
-
 private:
     Rc<VulkanInstance> m_instance;
     // Physical device

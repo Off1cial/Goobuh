@@ -74,11 +74,20 @@ typedef unsigned char byte;
 #define EPSILON 1e-6f
 #endif
 
-#ifndef __cplusplus
+#ifdef __cplusplus
 #define DECLARE_CLASS(derived, base) \
     using ThisClass = derived; \
     using BaseClass = base;
 #endif
+
+#ifdef _DEBUG
+#define DebugPrintf( fmt, ... ) printf(fmt, __VA_ARGS__)
+#define DebugPrint(fmt) printf(fmt)
+#else
+#define DebugPrintf( fmt, ... ) (void*)0;
+#define DebugPrint(fmt) (void*)0;
+#endif
+
 
 #endif
 

@@ -30,7 +30,9 @@ VkResult VulkanInstance::build( VkInstanceCreateInfo * info )
     info->ppEnabledLayerNames = validation_layer.data();
 
 #endif
-        
+    
+    memcpy( &m_info, info, sizeof(VkInstanceCreateInfo));
+
     VkResult res = vkCreateInstance( info, nullptr, &m_handle );
     if (res != VK_SUCCESS)
         return res;
@@ -120,18 +122,22 @@ void VulkanInstance::find_adpaters()
         return;
     }
 
-    VkPhysicalDevice *devices = static_cast<VkPhysicalDevice*>(calloc(1, sizeof(VkPhysicalDevice)));
-    vkEnumeratePhysicalDevices( m_handle, &device_count, devices );
-
+    std::vector<VkPhysicalDevice> devices(device_count);
+    vkEnumeratePhysicalDevices( m_handle, &device_count, devices.data() );
     for ( int i = 0; i < device_count; i++)
     {
-        VulkanAdapter *adapter = new VulkanAdapter( devices[i] );
-        m_adapters.push_back( Rc<VulkanAdapter>(adapter));
+        m_adapters.push_back( Rc<VulkanAdapter>(new VulkanAdapter(devices[i])));
     }
     
 #ifdef _DEBUG
     printf("Found %d vulkan-compatible devices\n", device_count); 
 #endif
 
-    free(devices);
 }
+
+
+VulkanInstance::~VulkanInstance()
+{
+    vkDestroyInstance( m_handle, nullptr );
+}
+

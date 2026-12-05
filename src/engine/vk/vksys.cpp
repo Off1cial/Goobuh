@@ -11,6 +11,11 @@ VulkanSystem::VulkanSystem( const char* pTitle, uint16_t window_width, uint16_t 
     Initialise( pTitle, window_width, window_height );
 }
 
+VulkanSystem::~VulkanSystem()
+{
+    SDL_Vulkan_DestroySurface( m_instance->handle(), m_surface, nullptr );
+}
+
 bool VulkanSystem::Initialise(const char *pTitle, uint16_t window_width, uint16_t window_height)
 {
     if (!InitWindow( pTitle, window_width, window_height))
@@ -25,8 +30,8 @@ bool VulkanSystem::Initialise(const char *pTitle, uint16_t window_width, uint16_
     if (!InitAdapter())
         return false;
 
-    //if (!InitDevice())
-     //   return false;
+    if (!InitDevice())
+       return false;
 
 
 #ifdef _DEBUG
@@ -102,34 +107,32 @@ bool VulkanSystem::InitSurfaceKHR()
 
 bool VulkanSystem::InitAdapter()
 {
-
-    VulkanAdapterFeatures features{};
-
-    features.feat14.maintenance5 = VK_TRUE;
-    features.feat13.synchronization2 = VK_TRUE;
-    features.feat13.dynamicRendering = VK_TRUE;
-    features.feat12.bufferDeviceAddress = VK_TRUE;
-    features.feat11.shaderDrawParameters = VK_TRUE;
-    // Dynamic State 3 Features
-    features.featDS3.extendedDynamicState3DepthClampEnable = VK_TRUE;
-    features.featDS3.extendedDynamicState3PolygonMode = VK_TRUE;
-    features.featDS3.extendedDynamicState3RasterizationSamples = VK_TRUE;
-    features.featDS3.extendedDynamicState3SampleMask = VK_TRUE;
-    features.featDS3.extendedDynamicState3AlphaToCoverageEnable = VK_TRUE;
-    features.featDS3.extendedDynamicState3AlphaToOneEnable = VK_TRUE;
-    features.featDS3.extendedDynamicState3LogicOpEnable = VK_TRUE;
-    features.featDS3.extendedDynamicState3ColorBlendEnable = VK_TRUE;
-    features.featDS3.extendedDynamicState3ColorWriteMask = VK_TRUE;
-    // Vertex Input Dynamic State Features
-    features.featVertexInput.vertexInputDynamicState = VK_TRUE;
-    // Dsecriptor Heap Features
-    features.featDescHeap.descriptorHeap = VK_TRUE;
-
     VulkanAdapterRequirements requirements{};
 
     requirements.miniumm_api_version = c_api_version;
     requirements.surface = m_surface;
-    requirements.required_features = &features;
+
+
+    requirements.required_features.feat14.maintenance5 = VK_TRUE;
+    requirements.required_features.feat13.synchronization2 = VK_TRUE;
+    requirements.required_features.feat13.dynamicRendering = VK_TRUE;
+    requirements.required_features.feat12.bufferDeviceAddress = VK_TRUE;
+    requirements.required_features.feat11.shaderDrawParameters = VK_TRUE;
+    // Dynamic State 3 Features
+    requirements.required_features.featDS3.extendedDynamicState3DepthClampEnable = VK_TRUE;
+    requirements.required_features.featDS3.extendedDynamicState3PolygonMode = VK_TRUE;
+    requirements.required_features.featDS3.extendedDynamicState3RasterizationSamples = VK_TRUE;
+    requirements.required_features.featDS3.extendedDynamicState3SampleMask = VK_TRUE;
+    requirements.required_features.featDS3.extendedDynamicState3AlphaToCoverageEnable = VK_TRUE;
+    requirements.required_features.featDS3.extendedDynamicState3AlphaToOneEnable = VK_TRUE;
+    requirements.required_features.featDS3.extendedDynamicState3LogicOpEnable = VK_TRUE;
+    requirements.required_features.featDS3.extendedDynamicState3ColorBlendEnable = VK_TRUE;
+    requirements.required_features.featDS3.extendedDynamicState3ColorWriteMask = VK_TRUE;
+    // Vertex Input Dynamic State Features
+    requirements.required_features.featVertexInput.vertexInputDynamicState = VK_TRUE;
+    // Dsecriptor Heap Features
+    requirements.required_features.featDescHeap.descriptorHeap = VK_TRUE;
+
 
     requirements.required_extensions = 
     {
@@ -161,6 +164,5 @@ bool VulkanSystem::InitDevice()
 {
     m_device = new VulkanDevice( m_instance, m_adapter, m_surface );
 
-
-
+    return true;
 }

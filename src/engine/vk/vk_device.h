@@ -38,7 +38,7 @@ public:
             VkSurfaceKHR surface
             );
 
-    ~VulkanDevice() = default;
+    ~VulkanDevice();
 
     
     void wait_for_idle();
@@ -60,8 +60,11 @@ public:
     }
 
     Rc<VulkanDescriptorPool> create_descriptor_pool();
-    Rc<VulkanBuffer> create_buffer(...); // arguments not implemented yet
-    
+    Rc<VulkanBuffer> create_buffer( const VulkanBufferCreateInfo* info );     
+
+private:
+
+    void create_queue_info(VkSurfaceKHR surface, VkDeviceCreateInfo *info ); // initialisation
 
 
 private:

@@ -1,6 +1,9 @@
 #include <stdio.h>
+#include <vulkan/vulkan_core.h>
 
 #include "core/util/utlvector.h"
+#include "engine/vk/vk_buffer.h"
+#include "engine/vk/vk_memory.h"
 #include "engine/vk/vksys.h"
 
 #include "math/simd.h"
@@ -69,7 +72,17 @@ int main(int argc, char *argv[])
         printf("Element %d: %d\n", i, utlvector[i]);
     }
 
-    
+
     VulkanSystem vk("Renderer", 800, 600);
+
+    
+    VulkanBufferCreateInfo info{};
+    info.size = 64;
+    info.memflags = VULKAN_MEMORY_DEVICE_ONLY_BIT;
+    info.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+
+    Rc<VulkanDevice> dev = vk.device();
+    dev->create_buffer( &info );
+
     return 0;
 }

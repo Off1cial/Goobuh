@@ -15,9 +15,16 @@ VulkanMemoryAllocator::VulkanMemoryAllocator( VulkanDevice *device )
     : m_device(device)
 {
     VmaAllocatorCreateInfo create_info{};
+    
+    Assert( device->handle() != VK_NULL_HANDLE );
+    Assert( device->adapter()->handle() != VK_NULL_HANDLE );
+    Assert( device->instance()->handle() != VK_NULL_HANDLE );
+
     create_info.device = device->handle();
     create_info.physicalDevice = device->adapter()->handle();
     create_info.instance = device->instance()->handle();
+    create_info.vulkanApiVersion = VK_API_VERSION_1_4;
+    
 
     VkResult res = vmaCreateAllocator( &create_info, &m_allocator );
 

@@ -178,7 +178,7 @@ bool VulkanAdapterSelector::evaluate(
         }
     }
     
-    if (!adapter.supports_features(requirements.required_features))
+    if (!adapter.supports_features(&requirements.required_features))
     {
         #ifdef _DEBUG
         Error( ERROR_VULKAN "Found a device which does not match the required features\n");
@@ -232,8 +232,9 @@ Rc<VulkanAdapter> VulkanAdapterSelector::select(const std::vector<Rc<VulkanAdapt
         {
 #ifdef _DEBUG
             printf("Found vulkan device: %s\n", adapter.value().device_name());
-            return adapter;
 #endif
+            adapter->set_requirements(requirements);
+            return adapter;
         }
     }
     return nullptr;
