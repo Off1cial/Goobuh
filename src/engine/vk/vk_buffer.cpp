@@ -8,47 +8,37 @@
 
 #include "core/error.h"
 
-VulkanBuffer::VulkanBuffer( 
-        VulkanDevice *device, 
-        const VkBufferCreateInfo *info ,
-        VulkanMemoryAllocator *allocator        
-        )
-    : m_device(device),
-      m_alloc(allocator)
+VulkanBuffer::VulkanBuffer(
+    VulkanDevice *device,
+    const VulkanBufferCreateInfo *info,
+    VulkanMemoryAllocator *allocator
+)
+    : m_device(device), m_alloc(allocator)
 {
-    if (!device){
-        throw EngineException( 
-                ENGINE_ERROR_VULKAN, 
-                "VulkanBuffer failed to construct, device is NULL");
-    }
-        
-    VmaAllocationCreateInfo alloc_cinfo{};
-    alloc_cinfo.usage = VMA_MEMORY_USAGE_AUTO;
+    Assert( device );
+    Assert( allocator );
 
-/*
+    VkBufferCreateInfo vkbuffinfo{};
+    vkbuffinfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    vkbuffinfo.usage = info->usage;
+    vkbuffinfo.size = info->size;
+
+    VmaAllocationCreateInfo alloc_info = to_vma_alloc_cinfo(info->memflags);
+    
     vmaCreateBuffer(
-            m_alloc->vma_allocator(), 
-            info, 
-            &alloc_cinfo, 
-            &m_handle.handle,
-            &m_handle.memory,
-            nullptr);
-        */
-
+        allocator->vma_allocator(),
+        &vkbuffinfo,
+        &alloc_info,
+        &m_handle.handle,
+        &m_handle.memory.allocation,
+        &m_handle.memory.info
+    );
 }
 
 VulkanBuffer::~VulkanBuffer()
 {
-    // Using VMA allocation..
-    
     if (!m_handle)
         return;
 
-    vmaDestroyBuffer(
-            m_alloc->vma_allocator(),
-            m_handle.handle,
-            m_handle.memory.allocation
-            );
+    vmaDestroyBuffer(m_alloc->vma_allocator(), m_handle.handle, m_handle.memory.allocation);
 }
-
-

@@ -39,11 +39,7 @@ inline SIMDMethod& operator |= ( SIMDMethod& a, SIMDMethod b )
 class SIMDProcessor
 {
 public:
-
-    // Inline?
-    void Add (float *a, float *b, float *dst, size_t n);
-    void Subtract ( SIMDARGS );
-    void MultiplyAdd ( SIMDARGS );
+    SIMDProcessor();
 
     void memset (void* src, char c, size_t n);
     void memcpy (void* dst, void* src, size_t n);
@@ -61,7 +57,6 @@ private:
     SIMDMethod GetCapabilities();
 
     SIMDMethod m_capabilities = SIMDMethod::None;
-    float* m_line0, *m_line1;
 };
 
 

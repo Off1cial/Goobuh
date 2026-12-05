@@ -28,24 +28,24 @@ int main(int argc, char *argv[])
 
     float c[16];
     printf("Passed in %p, %p, %p\n", a, b, c );
-    processor.add_avx512(a, b, c, 16 );
+    processor.add_avx2(a, b, c, 16 );
 
 
-    for (int i = 0; i < 43; i ++)
+    for (int i = 0; i < 16; i ++)
     {
         printf("%f ", a[i]);
     }   
     printf("\n");
 
 
-    for (int i = 0; i < 43; i ++)
+    for (int i = 0; i < 16; i ++)
     {
         printf("%f ", b[i]);
     }
 
     printf("\n");
 
-    for (int i = 0; i < 43; i ++)
+    for (int i = 0; i < 16; i ++)
     {
         printf("%f ", c[i]);
     }

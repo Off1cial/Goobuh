@@ -36,6 +36,7 @@ class VulkanMemory;
 struct VulkanMemory
 {
     VmaAllocation allocation = VK_NULL_HANDLE;
+    VmaAllocationInfo info{};
     void *mapped = nullptr;
 
     operator bool() const {
@@ -59,7 +60,7 @@ public:
     
     void free( VulkanMemory& memory );
 
-    const VmaAllocator& vma_allocator() const {
+    VmaAllocator vma_allocator() const {
         return m_allocator;
     }
 

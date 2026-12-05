@@ -19,31 +19,23 @@ struct VulkanBufferHandle
     }
 };
 
+
 struct VulkanBufferCreateInfo
 {
     VkDeviceSize size = 0;
-    VulkanMemoryFlags memflags = 0;
     VkBufferUsageFlags usage = 0;
-    VkPipelineStageFlags stages = 0;
-    VkAccessFlags access = 0;
+    VulkanMemoryFlags memflags = 0;
 };
-
 
 class VulkanBuffer : public RcObject
 {
 public:
     VulkanBuffer( 
             VulkanDevice *device,
-            const VkBufferCreateInfo *info,
+            const VulkanBufferCreateInfo *info,
             VulkanMemoryAllocator* allocator);
     ~VulkanBuffer();
 private:
-
-    VmaAllocationCreateInfo create_vma_info( const VulkanBufferCreateInfo& info );
-
-
-
-
     // Logical device that created the queue
     VulkanDevice* m_device = nullptr; 
     VulkanBufferHandle m_handle{};

@@ -40,11 +40,4 @@ VulkanMemoryAllocator::~VulkanMemoryAllocator()
 
 
 
-VulkanMemory::VulkanMemory( 
-        VulkanMemoryAllocator *allocator,
-        const VulkanMemoryFlags &flags
-        )
-    : m_allocator(allocator)
-{
-}
 

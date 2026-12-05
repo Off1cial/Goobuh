@@ -95,13 +95,10 @@ SIMDMethod SIMDProcessor::GetCapabilities()
 __attribute__((target("avx512f")))
 void SIMDProcessor::add_avx512( const float *a, const float *b, float *dst, size_t n )
 {
-    printf("Received in %p, %p, %p\n", a, b, dst );
     size_t i = 0;
-    int executions = 0;
     // 512 steps
     for (; i + 16 <= n; i += 16)
     {
-        printf("Execution: %d\n", executions++);
        __m512 va =  _mm512_loadu_ps( a + i );
        __m512 vb =  _mm512_loadu_ps( b + i );
 
@@ -114,6 +111,33 @@ void SIMDProcessor::add_avx512( const float *a, const float *b, float *dst, size
         dst[i] = a[i] + b[i];
     }
 }
+__attribute__((target("avx2")))
+void SIMDProcessor::add_avx2( const float *a, const float *b, float *dst, size_t n )
+{
+    size_t i = 0;
+    for (; i + 8 <= n; i += 8)
+    {
+        __m256 va = _mm256_loadu_ps( a + i );
+        __m256 vb = _mm256_loadu_ps( b + i );
+
+        __m256 res = _mm256_add_ps( va, vb );
+        _mm256_storeu_ps( dst + i, res );
+    }
+
+    for (; i < n; i++)
+    {
+        dst[i] = a[i] + b[i];
+    }
+}
 
 
 
+SIMDProcessor::SIMDProcessor()
+{
+    SIMDMethod caps = GetCapabilities();
+
+    printf("SSE2:   %d\n", (static_cast<uint16_t>(caps) & 0x1) != 0);
+    printf("AVX:    %d\n", (static_cast<uint16_t>(caps) & 0x4) != 0);
+    printf("AVX2:   %d\n", (static_cast<uint16_t>(caps) & 0x8) != 0);
+    printf("AVX512: %d\n", (static_cast<uint16_t>(caps) & 0x10) != 0);
+}
