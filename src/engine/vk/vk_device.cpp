@@ -1,5 +1,4 @@
 #include "engine/vk/vk_device.h"
-#include <alloca.h>
 #include <cstdio>
 #include <vulkan/vulkan_core.h>
 

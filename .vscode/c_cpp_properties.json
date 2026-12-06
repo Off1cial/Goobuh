@@ -3,7 +3,9 @@
         {
             "name": "Linux",
             "includePath": [
-                "${workspaceFolder}/**"
+                "${workspaceFolder}/**",
+                "C:/msys64/ucrt64/include",
+                "C:/VulkanSDK/1.4.363.1/Include"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/clang",
