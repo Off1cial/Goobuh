@@ -13,7 +13,10 @@ VulkanSystem::VulkanSystem( const char* pTitle, uint16_t window_width, uint16_t 
 
 VulkanSystem::~VulkanSystem()
 {
+    m_device = nullptr;
+
     SDL_Vulkan_DestroySurface( m_instance->handle(), m_surface, nullptr );
+    DebugPrint("[Vulkan]: Vulkan system destoryed\n");
 }
 
 bool VulkanSystem::Initialise(const char *pTitle, uint16_t window_width, uint16_t window_height)
@@ -136,6 +139,7 @@ bool VulkanSystem::InitAdapter()
 
     requirements.required_extensions = 
     {
+        VK_KHR_SWAPCHAIN_EXTENSION_NAME,
         VK_EXT_SHADER_OBJECT_EXTENSION_NAME,
         VK_EXT_DESCRIPTOR_HEAP_EXTENSION_NAME,
         VK_EXT_DESCRIPTOR_BUFFER_EXTENSION_NAME, // Bindless descriptors
@@ -163,6 +167,12 @@ bool VulkanSystem::InitAdapter()
 bool VulkanSystem::InitDevice()
 {
     m_device = new VulkanDevice( m_instance, m_adapter, m_surface );
+   
+    int w, h;
+    SDL_GetWindowSizeInPixels( m_window, &w, &h);
+    VkExtent2D sw_extent = {.width = (uint32_t)w, .height = (uint32_t)h};
+
+    m_device->create_swapchain(sw_extent, VK_PRESENT_MODE_MAILBOX_KHR);
 
     return true;
 }

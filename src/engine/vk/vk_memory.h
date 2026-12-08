@@ -1,6 +1,7 @@
 #ifndef VKMEMORY_H
 #define VKMEMORY_H
 
+#include <complex>
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
 
@@ -48,16 +49,17 @@ struct VulkanMemory
 
 
 // Uses VMA for now
-class VulkanMemoryAllocator
+class VulkanMemoryAllocator : public RcObject
 {
 public:
     VulkanMemoryAllocator( VulkanDevice *device );
     ~VulkanMemoryAllocator();    
 
     // left as ... for now while I research what an allocation needs
-    VulkanMemory alloc(...); // allocation information, size, access, usage etc
-
+    VulkanMemory alloc( VmaAllocationInfo* info ); // allocation information, size, access, usage etc
     
+    VulkanMemory allocate_image( VkImage *image );
+
     void free( VulkanMemory& memory );
 
     VmaAllocator vma_allocator() const {

@@ -40,6 +40,7 @@ void VulkanMemoryAllocator::free( VulkanMemory& memory )
 }
 
 
+
 VulkanMemoryAllocator::~VulkanMemoryAllocator()
 {
     vmaDestroyAllocator( m_allocator );

@@ -2,13 +2,13 @@
 #define VKDEVICE_H
 
 #include <vulkan/vulkan.h>
-#include <vulkan/vulkan_core.h>
+
 #include "engine/vk/vk_instance.h"
 #include "engine/vk/vk_adapter.h"
-
 #include "engine/vk/vk_buffer.h"
 #include "engine/vk/vk_descriptor.h"
 #include "engine/vk/vk_memory.h"
+#include "engine/vk/vk_swapchain.h"
 
 
 struct VulkanDeviceQueue
@@ -61,22 +61,30 @@ public:
 
     Rc<VulkanDescriptorPool> create_descriptor_pool();
     Rc<VulkanBuffer> create_buffer( const VulkanBufferCreateInfo* info );     
+    void create_swapchain( VkExtent2D extent, VkPresentModeKHR preferred_present);
 
 private:
 
     void create_queue_info(VkSurfaceKHR surface, VkDeviceCreateInfo *info ); // initialisation
 
 
+    void query_swapchain_support();
+
 private:
     VkDevice m_handle = VK_NULL_HANDLE;
+    VkSurfaceKHR m_surface = VK_NULL_HANDLE;
     
+    VulkanSwapchainSupport m_swapchain_support;
+    VulkanSwapchain m_swapchain{};
+
+
     VulkanMemoryAllocator* m_alloc = nullptr;
 
     Rc<VulkanInstance> m_instance;
     Rc<VulkanAdapter> m_adapter;
 
     VulkanDeviceQueueSet m_queues{};
-    
+    VulkanQueueFamilies m_queue_families{}; 
     VulkanDeviceQueue get_queue( uint32_t family, uint32_t index ) const;
 
 };
