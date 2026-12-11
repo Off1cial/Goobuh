@@ -1,4 +1,5 @@
 #include "engine/vk/vk_device.h"
+#include <memory>
 #include <vulkan/vulkan_core.h>
 
 #include "core/error.h"
@@ -100,6 +101,14 @@ VulkanDevice::VulkanDevice( Rc<VulkanInstance>& instance, Rc<VulkanAdapter>& ada
 Rc<VulkanBuffer> VulkanDevice::create_buffer(const VulkanBufferCreateInfo *info)
 {
     return new VulkanBuffer( this, info, m_alloc );
+}
+
+Rc<VulkanImage> VulkanDevice::create_image(VkImageCreateInfo *info)
+{
+    // There has to be another way
+    Rc<VulkanDevice> dev = Rc<VulkanDevice>( this );
+    Rc<VulkanMemoryAllocator> alloc = Rc<VulkanMemoryAllocator>(m_alloc);
+    return new VulkanImage( dev, alloc, info );
 }
 
 void VulkanDevice::query_swapchain_support()
@@ -205,6 +214,7 @@ void VulkanDevice::create_swapchain( VkExtent2D extent,  VkPresentModeKHR prefer
     info.surface = m_surface;
     info.clipped = VK_TRUE;
     info.presentMode = m_swapchain.present_mode;
+    info.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
     info.preTransform = m_swapchain_support.surface_capabilities.currentTransform;
     info.oldSwapchain = m_swapchain.handle; // Initial creation, is already NULL
     // Request 1 more than the minimum so that we dont have to wait for the driver
@@ -237,15 +247,62 @@ void VulkanDevice::create_swapchain( VkExtent2D extent,  VkPresentModeKHR prefer
     if (res != VK_SUCCESS)
     {
         throw EngineException(ENGINE_ERROR_VULKAN, "Failed to create vulkan swapchain");
+    } 
+
+    // Fetch images
+    uint32_t image_count = 0;
+    vkGetSwapchainImagesKHR(m_handle, m_swapchain.handle, &image_count, nullptr);
+    m_swapchain.image_handles.resize(image_count);
+    vkGetSwapchainImagesKHR(m_handle, m_swapchain.handle, &image_count, m_swapchain.image_handles.data());
+
+    // Create image views
+    m_swapchain.image_views.resize(image_count);
+    VkImageViewCreateInfo view_info{};
+    view_info.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    view_info.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    view_info.format = m_swapchain.format.format;
+    view_info.subresourceRange = 
+    {
+        .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+        .baseMipLevel = 0,
+        .levelCount = 1,
+        .baseArrayLayer = 0,
+        .layerCount = 1
+    };
+    view_info.components = {
+        .r = VK_COMPONENT_SWIZZLE_IDENTITY,
+        .g = VK_COMPONENT_SWIZZLE_IDENTITY,
+        .b = VK_COMPONENT_SWIZZLE_IDENTITY,
+        .a = VK_COMPONENT_SWIZZLE_IDENTITY
+    };
+    for (uint32_t i = 0; i < image_count; i++)
+    {
+        view_info.image = m_swapchain.image_handles[i];
+        vkCreateImageView(m_handle, &view_info, nullptr, &m_swapchain.image_views[i]);
     }
+
+    DebugPrint("[Vulkan]: Vulkan swapchain created\n");
+}
+
+
+void VulkanDevice::destroy_swapchain()
+{
+    // Destroy image views
+    for (VkImageView& view : m_swapchain.image_views){
+        vkDestroyImageView(m_handle, view, nullptr);
+    }
+    vkDestroySwapchainKHR(m_handle, m_swapchain.handle, nullptr);
 }
 
 VulkanDevice::~VulkanDevice()
 {
     delete m_alloc;
     
-    vkDestroySwapchainKHR( m_handle, m_swapchain.handle, nullptr );
+    destroy_swapchain();
     DebugPrint("[Vulkan]: Vulkan swapchain destroyed\n");
     vkDestroyDevice( m_handle, nullptr );
     DebugPrint("[Vulkan]: Vulkan device destroyed\n");
 }
+
+
+

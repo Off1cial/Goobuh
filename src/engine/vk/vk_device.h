@@ -2,6 +2,7 @@
 #define VKDEVICE_H
 
 #include <vulkan/vulkan.h>
+#include <vulkan/vulkan_core.h>
 
 #include "engine/vk/vk_instance.h"
 #include "engine/vk/vk_adapter.h"
@@ -61,14 +62,15 @@ public:
 
     Rc<VulkanDescriptorPool> create_descriptor_pool();
     Rc<VulkanBuffer> create_buffer( const VulkanBufferCreateInfo* info );     
+    Rc<VulkanImage> create_image( VkImageCreateInfo* info );
     void create_swapchain( VkExtent2D extent, VkPresentModeKHR preferred_present);
 
 private:
 
     void create_queue_info(VkSurfaceKHR surface, VkDeviceCreateInfo *info ); // initialisation
 
-
     void query_swapchain_support();
+    void destroy_swapchain();
 
 private:
     VkDevice m_handle = VK_NULL_HANDLE;

@@ -36,3 +36,11 @@ VulkanImage::~VulkanImage()
     DebugPrint("[Vulkan]: image destroyed\n");
     vmaDestroyImage( m_allocator->vma_allocator(), m_handle, m_memory.allocation );
 }
+
+
+
+
+VulkanImageView::VulkanImageView( VkImage image_handle, const VkImageViewCreateInfo* info)
+{
+
+}

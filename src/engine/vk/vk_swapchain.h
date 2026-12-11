@@ -22,7 +22,9 @@ struct VulkanSwapchain
     VkExtent2D extent;
     uint32_t image_count = 0;
 
-    std::vector<VulkanImage> images;
+    std::vector<VkImage> image_handles;
+    std::vector<VkImageView> image_views;
+
 };  
 
 #endif

@@ -23,6 +23,8 @@ public:
         return m_handle;
     }
 
+    VkImageSubresourceRange subresource_range();
+
 private:
 
     Rc<VulkanMemoryAllocator> m_allocator;
@@ -37,6 +39,8 @@ class VulkanImageView : public RcObject
     friend class VulkanImage;
 public:
     VulkanImageView( const Rc<VulkanImage>& image, const VkImageViewCreateInfo* info );
+
+    VulkanImageView( VkImage image_handle, const VkImageViewCreateInfo* info);
     ~VulkanImageView();
     
     VkImageView handle(VkImageViewType type) const  {
