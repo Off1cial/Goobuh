@@ -81,20 +81,35 @@ VulkanDevice::VulkanDevice( Rc<VulkanInstance>& instance, Rc<VulkanAdapter>& ada
     dev_info.pQueueCreateInfos = q_infos.data();
     // Extensions
     const char* extension_names[] = { 
-        VK_KHR_SWAPCHAIN_EXTENSION_NAME
+        VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+        VK_EXT_SHADER_OBJECT_EXTENSION_NAME,
+        VK_EXT_DESCRIPTOR_HEAP_EXTENSION_NAME,
+        VK_EXT_DESCRIPTOR_BUFFER_EXTENSION_NAME,
+        VK_EXT_VERTEX_INPUT_DYNAMIC_STATE_EXTENSION_NAME,
+        VK_EXT_EXTENDED_DYNAMIC_STATE_3_EXTENSION_NAME
     };
     dev_info.ppEnabledExtensionNames = extension_names;
-    dev_info.enabledExtensionCount = 1;
+    dev_info.enabledExtensionCount = 6;
 
     VkResult res = vkCreateDevice( adapter->handle(), &dev_info, nullptr, &m_handle );
     if (res != VK_SUCCESS)
     {
         throw EngineException(ENGINE_ERROR_VULKAN, "Failed to create vulkan device\n");
     }
-
+    populate_functions();
     query_swapchain_support();
 
     m_alloc = new VulkanMemoryAllocator( this );
+}
+
+void VulkanDevice::populate_functions()
+{
+    m_pfn.CreateShadersEXT = 
+        (PFN_vkCreateShadersEXT)vkGetDeviceProcAddr(m_handle, "vkCreateShadersEXT");
+    m_pfn.DestroyShadersEXT = 
+        (PFN_vkDestroyShaderEXT)vkGetDeviceProcAddr(m_handle, "vkDestroyShaderEXT");
+    m_pfn.CmdBindShadersEXT = 
+        (PFN_vkCmdBindShadersEXT)vkGetDeviceProcAddr(m_handle, "vkCmdBindShadersEXT");
 }
 
 

@@ -28,6 +28,11 @@ struct VulkanDeviceQueueSet
     VulkanDeviceQueue transfer;
 };
 
+struct VulkanDeviceFunctions{
+    PFN_vkCreateShadersEXT CreateShadersEXT = nullptr;
+    PFN_vkDestroyShaderEXT DestroyShadersEXT = nullptr;
+    PFN_vkCmdBindShadersEXT CmdBindShadersEXT = nullptr;
+};
 
 // Vulkan logical device
 class VulkanDevice : public RcObject
@@ -56,16 +61,22 @@ public:
         return m_adapter;
     }
 
+    const VulkanDeviceFunctions& functions() const {
+        return m_pfn;
+    }
+
     const VulkanDeviceQueueSet& queues() const {
         return m_queues;
     }
-
+    
     Rc<VulkanDescriptorPool> create_descriptor_pool();
     Rc<VulkanBuffer> create_buffer( const VulkanBufferCreateInfo* info );     
     Rc<VulkanImage> create_image( VkImageCreateInfo* info );
     void create_swapchain( VkExtent2D extent, VkPresentModeKHR preferred_present);
 
 private:
+
+    void populate_functions();
 
     void create_queue_info(VkSurfaceKHR surface, VkDeviceCreateInfo *info ); // initialisation
 
@@ -76,6 +87,8 @@ private:
     VkDevice m_handle = VK_NULL_HANDLE;
     VkSurfaceKHR m_surface = VK_NULL_HANDLE;
     
+    VulkanDeviceFunctions m_pfn{};
+
     VulkanSwapchainSupport m_swapchain_support;
     VulkanSwapchain m_swapchain{};
 

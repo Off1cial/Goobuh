@@ -135,6 +135,8 @@ bool VulkanSystem::InitAdapter()
     requirements.required_features.featVertexInput.vertexInputDynamicState = VK_TRUE;
     // Dsecriptor Heap Features
     requirements.required_features.featDescHeap.descriptorHeap = VK_TRUE;
+    // Shader object
+    requirements.required_features.featShaderObject.shaderObject = VK_TRUE;
 
 
     requirements.required_extensions = 

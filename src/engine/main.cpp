@@ -9,6 +9,7 @@
 #include "math/simd.h"
 
 
+#include "engine/vk/vk_shader.h"
 
 
 int main(int argc, char *argv[])
@@ -83,6 +84,11 @@ int main(int argc, char *argv[])
 
     Rc<VulkanDevice> dev = vk.device();
     dev->create_buffer( &info );
+
+    Rc<VulkanShader> my_shader = new VulkanShader(
+            dev, 
+            RESOURCE_DIR "shaders/spirv/default_vert.spv",  
+            RESOURCE_DIR "shaders/spirv/default_frag.spv");
 
     return 0;
 }
