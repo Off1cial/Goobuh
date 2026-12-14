@@ -1,5 +1,5 @@
-#ifndef VKSYS_H
-#define VKSYS_H
+#ifndef VKCONTEXT_H
+#define VKCONTEXT_H
 
 #include <SDL3/SDL.h>
 #include <vulkan/vulkan_core.h>
@@ -8,11 +8,11 @@
 #include "engine/vk/vk_device.h"
 
 
-class VulkanSystem
+class VulkanContext
 {
 public:
-    VulkanSystem( const char* pTitle, uint16_t window_width, uint16_t window_height );
-    ~VulkanSystem();
+    VulkanContext( const char* pTitle, uint16_t window_width, uint16_t window_height );
+    ~VulkanContext();
 
     bool Initialise( const char *pTitle, uint16_t window_width, uint16_t window_height );
 
@@ -21,7 +21,7 @@ public:
     }
     
 
-    void operator=( VulkanSystem& ) = delete;
+    void operator=( VulkanContext& ) = delete;
 
 
 private:

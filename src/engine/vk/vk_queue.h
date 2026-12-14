@@ -2,6 +2,19 @@
 #define VKQUEUE_H
 
 #include "core/defs.h"
+#include "core/util/rc.h"
+
+#include <vulkan/vulkan.h>
+
+class VulkanCommandList;
+
+struct VulkanSubmitInfo{
+    Rc<VulkanCommandList> cmdlist;
+    VkSemaphore wait_sync;
+    VkSemaphore wake_sync;
+};
+
+
 
 struct VulkanQueueFamilies
 {

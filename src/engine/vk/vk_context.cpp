@@ -1,4 +1,4 @@
-#include "engine/vk/vksys.h"
+#include "engine/vk/vk_context.h"
 
 #include "core/error.h"
 #include "engine/vk/vk_adapter.h"
@@ -6,12 +6,12 @@
 #include <SDL3/SDL_vulkan.h>
 #include <vulkan/vulkan_core.h>
 
-VulkanSystem::VulkanSystem( const char* pTitle, uint16_t window_width, uint16_t window_height )
+VulkanContext::VulkanContext( const char* pTitle, uint16_t window_width, uint16_t window_height )
 {
     Initialise( pTitle, window_width, window_height );
 }
 
-VulkanSystem::~VulkanSystem()
+VulkanContext::~VulkanContext()
 {
     m_device = nullptr;
 
@@ -19,7 +19,7 @@ VulkanSystem::~VulkanSystem()
     DebugPrint("[Vulkan]: Vulkan system destoryed\n");
 }
 
-bool VulkanSystem::Initialise(const char *pTitle, uint16_t window_width, uint16_t window_height)
+bool VulkanContext::Initialise(const char *pTitle, uint16_t window_width, uint16_t window_height)
 {
     if (!InitWindow( pTitle, window_width, window_height))
         return false;
@@ -44,7 +44,7 @@ bool VulkanSystem::Initialise(const char *pTitle, uint16_t window_width, uint16_
     return true;
 }
 
-bool VulkanSystem::InitWindow(const char *title, int width, int height)
+bool VulkanContext::InitWindow(const char *title, int width, int height)
 {
     if (!SDL_Init( SDL_INIT_VIDEO ))
     {
@@ -63,7 +63,7 @@ bool VulkanSystem::InitWindow(const char *title, int width, int height)
     return true;
 }
 
-bool VulkanSystem::InitInstance()
+bool VulkanContext::InitInstance()
 {
     // Get SDL extensions
     uint32_t num_extensions = 0;
@@ -97,7 +97,7 @@ bool VulkanSystem::InitInstance()
     return true;
 }
 
-bool VulkanSystem::InitSurfaceKHR()
+bool VulkanContext::InitSurfaceKHR()
 {
     if (!SDL_Vulkan_CreateSurface( m_window, m_instance->handle(), nullptr, &m_surface))
     {
@@ -108,7 +108,7 @@ bool VulkanSystem::InitSurfaceKHR()
 }
 
 
-bool VulkanSystem::InitAdapter()
+bool VulkanContext::InitAdapter()
 {
     VulkanAdapterRequirements requirements{};
 
@@ -166,7 +166,7 @@ bool VulkanSystem::InitAdapter()
 }
 
 
-bool VulkanSystem::InitDevice()
+bool VulkanContext::InitDevice()
 {
     m_device = new VulkanDevice( m_instance, m_adapter, m_surface );
    

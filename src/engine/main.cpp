@@ -4,7 +4,7 @@
 #include "core/util/utlvector.h"
 #include "engine/vk/vk_buffer.h"
 #include "engine/vk/vk_memory.h"
-#include "engine/vk/vksys.h"
+#include "engine/vk/vk_context.h"
 
 #include "math/simd.h"
 
@@ -74,7 +74,7 @@ int main(int argc, char *argv[])
     }
 
 
-    VulkanSystem vk("Renderer", 800, 600);
+    VulkanContext vk("Renderer", 800, 600);
 
     
     VulkanBufferCreateInfo info{};
