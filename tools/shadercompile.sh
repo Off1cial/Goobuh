@@ -1,7 +1,7 @@
 #!/bin/bash
 
 if [ $# -lt 2 ]; then
-    echo "Usage: $0 <shader_file> <stage>"
+    echo "Usage: $0 <shader_file in shader directory> <stage>"
     exit 1
 fi
 

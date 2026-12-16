@@ -1,32 +1,62 @@
 #ifndef VKCMDLIST_H
 #define VKCMDLIST_H
 
-#include "core/util/rc.h"
+#include <vector>
+
 #include <vulkan/vulkan.h>
-#include <vulkan/vulkan_core.h>
+
+#include "engine/vk/vk_device.h"
+#include "engine/vk/vk_queue.h"
+#include "core/util/rc.h"
+
 
 class VulkanShader;
 class VulkanDevice;
+class VulkanCommandPool;
 
 class VulkanCommandList : public RcObject
 {
 public:
+    explicit VulkanCommandList(VulkanDevice* device);
 
-    VkResult submit(VkSemaphore wait, VkSemaphore signal);
-    VkResult synchronise();
+    void begin(VulkanCommandPool& pool); // Pool must belong to this thread
+    void end();
 
-    void begin_recording();
-    void end_recording();
+
     void reset();
 
-    void bind_shaders(Rc<VulkanShader>& shader);
+    VkCommandBuffer cmd(){
+        return m_buffers[VULKAN_QUEUE_GRAPHICS];
+    }
+    VkCommandBuffer transfer_cmd(){
+        return m_buffers[VULKAN_QUEUE_TRANSFER];
+    }
+    VkCommandBuffer buffer(VulkanQueueType queue_type){
+        return m_buffers[queue_type];
+    }
+
+    void bind_shader(const Rc<VulkanShader>& shader);
+
+    // Keep the object alive until execution has finished
+    void defend(const Rc<RcObject>& obj){
+        m_resources.push_back(obj);
+    }
+
+    uint64_t submit_value();
+    void set_submit_value(uint64_t v);
 private:
-        
-    VulkanDevice *m_device = nullptr;
+    VkCommandBuffer begin_buffer(VulkanQueueType queue_type);
+    
+    VulkanDeviceFunctions m_vkd{};
+    VulkanDevice* m_device = nullptr;
 
-    VkCommandPool m_graphics_pool = VK_NULL_HANDLE;
-    VkCommandPool m_transfer_pool = VK_NULL_HANDLE;
+    VulkanCommandPool* m_pool = nullptr; // The pool of the recording thread
+    VkCommandBuffer m_buffers[VULKAN_QUEUE_COUNT]{};
 
+    // Defended objects
+    std::vector< Rc<RcObject> > m_resources;
+    uint64_t m_submit_value = 0;
 };
+
 
 #endif

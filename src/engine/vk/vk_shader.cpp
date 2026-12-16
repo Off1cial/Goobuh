@@ -2,9 +2,10 @@
 #include "core/error.h"
 #include "engine/vk/vk_device.h"
 #include <vulkan/vulkan.h>
+#include <vulkan/vulkan_core.h>
 
 VulkanShader::VulkanShader(
-        Rc<VulkanDevice>& device,
+        const Rc<VulkanDevice>& device,
         const char* vertex_spirv,
         const char* fragment_spirv
         )
@@ -22,6 +23,7 @@ VulkanShader::VulkanShader(
     infos[0].pCode = vertex_bin.data();
     infos[0].codeType = VK_SHADER_CODE_TYPE_SPIRV_EXT;
     infos[0].pName = SHADER_ENTRY_POINT;
+    infos[0].flags = VK_SHADER_CREATE_LINK_STAGE_BIT_EXT;
 
     infos[1].sType = VK_STRUCTURE_TYPE_SHADER_CREATE_INFO_EXT;
     infos[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
@@ -30,7 +32,8 @@ VulkanShader::VulkanShader(
     infos[1].pCode = fragment_bin.data();
     infos[1].codeType = VK_SHADER_CODE_TYPE_SPIRV_EXT;
     infos[1].pName = SHADER_ENTRY_POINT;
-
+    infos[1].flags = VK_SHADER_CREATE_LINK_STAGE_BIT_EXT;
+    
 
     VkResult res = device->functions().CreateShadersEXT(
             device->handle(), 2, infos, nullptr, m_shaders);
@@ -40,6 +43,9 @@ VulkanShader::VulkanShader(
                 "Failed to create shader object\n" "Vertex: %s\nFragment: %s\n", 
                 vertex_spirv, fragment_spirv);
     }
+
+    m_stages[0] = VK_SHADER_STAGE_VERTEX_BIT;
+    m_stages[1] = VK_SHADER_STAGE_FRAGMENT_BIT;
 
     DebugPrint("[Vulkan]: Shader object created\n");
 }

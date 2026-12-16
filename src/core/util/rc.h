@@ -5,12 +5,15 @@
 #include "core/assert.h"
 #include <atomic>
 #include <cstdint>
+#include <type_traits>
 
 // A safer pointer that modifies its element to record the number of pointers that describe this object, leading to no use after frees etc
 
 class RcObject
 {
 public:
+    virtual ~RcObject() = default;
+
     FORCEINLINE uint32_t incRef()
     {
         return ++m_refcount;
@@ -57,13 +60,23 @@ public:
         return *this;
     }
 
+    Rc& operator=(Rc&& other)
+    {
+        if (this != &other) {
+            this->decRef();
+            m_object = other.m_object;
+            other.m_object = nullptr;
+        }
+        return *this;
+    }
+
     T* operator->() const
     {
         Assert( m_object != nullptr );
         return m_object;
     }
 
-    operator bool()
+    explicit operator bool() const
     {
         return m_object != nullptr;
     }
@@ -78,6 +91,15 @@ public:
         return *m_object;
     }
 
+    // I hate this stupid fucking language
+    // Rc<Derived> -> Rc<Base>
+    template <typename Tx, typename = std::enable_if_t<std::is_convertible_v<Tx*, T*>>>
+    Rc(const Rc<Tx>& other) : m_object(other.m_object)
+    { this->incRef(); }
+
+    template <typename Tx, typename = std::enable_if_t<std::is_convertible_v<Tx*, T*>>>
+    Rc(Rc<Tx>&& other) : m_object(other.m_object)
+    { other.m_object = nullptr; }
 
 private:
 
