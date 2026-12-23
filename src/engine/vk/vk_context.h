@@ -2,11 +2,14 @@
 #define VKCONTEXT_H
 
 #include <SDL3/SDL.h>
+#include <memory>
 #include <vulkan/vulkan_core.h>
 
 #include "engine/vk/vk_instance.h"
 #include "engine/vk/vk_device.h"
 
+#include "engine/vk/vk_frame.h"
+#include "engine/vk/vk_shader.h"
 
 class VulkanContext
 {
@@ -23,6 +26,7 @@ public:
 
     void operator=( VulkanContext& ) = delete;
 
+    void main_loop();
 
 private:
     bool InitWindow( const char* title, int width, int height );
@@ -31,6 +35,18 @@ private:
     bool InitSurfaceKHR();
     bool InitAdapter();
     bool InitDevice();
+
+    void InitFrames();
+
+    void transition_image(
+            VkCommandBuffer cmd, 
+            VkImage image, 
+            VkImageLayout old_layout,
+            VkImageLayout new_layout,
+            VkPipelineStageFlags2 src_stage,
+            VkAccessFlags2 src_access,
+            VkPipelineStageFlags2 dst_stage,
+            VkAccessFlags2 dst_access);
 private:
     Rc<VulkanInstance> m_instance;
     // Physical device
@@ -40,10 +56,17 @@ private:
 
     VkSurfaceKHR m_surface;
 
+    std::vector<std::unique_ptr<VulkanFrame>> m_frames;
+    std::vector<VkSemaphore> m_swapchain_finished; // semaphores for each swapchain image
+    uint32_t m_frame = 0;
+
+    Rc<VulkanShader> m_test_shader;
+
     SDL_Window* m_window = nullptr;
 private:
     static constexpr int c_api_version = VK_API_VERSION_1_4;
     static constexpr VkFormat c_texture_format = VK_FORMAT_R8G8B8_UNORM;
+    static constexpr uint32_t c_frames_in_flight = 2;
 
 };
 

@@ -91,6 +91,10 @@ public:
         return *m_object;
     }
 
+    T* ptr(){
+        return m_object;
+    }
+
     // I hate this stupid fucking language
     // Rc<Derived> -> Rc<Base>
     template <typename Tx, typename = std::enable_if_t<std::is_convertible_v<Tx*, T*>>>

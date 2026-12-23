@@ -15,6 +15,9 @@
     #include <winsock2.h>
     #include <ws2tcpip.h>
     #include <windows.h>
+    #define stricmp _stricmp
+#else
+    #define stricmp strcasecmp
 #endif
 
 typedef uint64_t u64;

@@ -5,7 +5,7 @@
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
 #include "core/util/rc.h"
-#include "engine/vk/vk_memory.h"
+#include "vk/vk_memory.h"
 
 class VulkanDevice;
 class VulkanMemoryAllocator;
@@ -16,7 +16,7 @@ class VulkanImage : public RcObject
 {
     friend class VulkanImageView;
 public:
-    VulkanImage( Rc<VulkanDevice>& device, Rc<VulkanMemoryAllocator>& allocator, VkImageCreateInfo* info );
+    VulkanImage( Rc<VulkanMemoryAllocator>& allocator, VkImageCreateInfo* info );
     ~VulkanImage();
     
     VkImage handle() const {
@@ -40,7 +40,7 @@ class VulkanImageView : public RcObject
 public:
     VulkanImageView( const Rc<VulkanImage>& image, const VkImageViewCreateInfo* info );
 
-    VulkanImageView( VkImage image_handle, const VkImageViewCreateInfo* info);
+    //VulkanImageView( VkImage image_handle, const VkImageViewCreateInfo* info);
     ~VulkanImageView();
     
     VkImageView handle(VkImageViewType type) const  {

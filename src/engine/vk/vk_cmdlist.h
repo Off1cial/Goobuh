@@ -4,6 +4,7 @@
 #include <vector>
 
 #include <vulkan/vulkan.h>
+#include <vulkan/vulkan_core.h>
 
 #include "engine/vk/vk_device.h"
 #include "engine/vk/vk_queue.h"
@@ -42,8 +43,11 @@ public:
         m_resources.push_back(obj);
     }
 
+    
+    void set_default_state(VkExtent2D extent);
+
     uint64_t submit_value();
-    void set_submit_value(uint64_t v);
+    void set_submit_value(uint64_t v){ m_submit_value = v; }
 private:
     VkCommandBuffer begin_buffer(VulkanQueueType queue_type);
     

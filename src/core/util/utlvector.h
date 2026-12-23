@@ -15,7 +15,7 @@ class CUtlVector
     typedef const T* const_iterator;
 
 public:
-    explicit CUtlVector( int initSize, float growthFactor );
+    explicit CUtlVector( int initSize, float growthFactor = 1.5 );
     explicit CUtlVector( T* pData, int initSize, float growthFactor );
     CUtlVector();
     ~CUtlVector();

@@ -5,7 +5,7 @@
 #include <vulkan/vulkan_core.h>
 
 
-VulkanImage::VulkanImage( Rc<VulkanDevice>& device, Rc<VulkanMemoryAllocator>& allocator, VkImageCreateInfo* info )
+VulkanImage::VulkanImage( Rc<VulkanMemoryAllocator>& allocator, VkImageCreateInfo* info )
     : m_allocator(allocator)
 {
     Assert( info );
@@ -39,8 +39,3 @@ VulkanImage::~VulkanImage()
 
 
 
-
-VulkanImageView::VulkanImageView( VkImage image_handle, const VkImageViewCreateInfo* info)
-{
-
-}

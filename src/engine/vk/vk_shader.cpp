@@ -5,7 +5,7 @@
 #include <vulkan/vulkan_core.h>
 
 VulkanShader::VulkanShader(
-        const Rc<VulkanDevice>& device,
+        VulkanDevice* device,
         const char* vertex_spirv,
         const char* fragment_spirv
         )
@@ -46,6 +46,9 @@ VulkanShader::VulkanShader(
 
     m_stages[0] = VK_SHADER_STAGE_VERTEX_BIT;
     m_stages[1] = VK_SHADER_STAGE_FRAGMENT_BIT;
+
+    m_numstages = 2;
+    
 
     DebugPrint("[Vulkan]: Shader object created\n");
 }

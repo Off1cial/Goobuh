@@ -124,7 +124,7 @@ void VulkanInstance::find_adpaters()
 
     std::vector<VkPhysicalDevice> devices(device_count);
     vkEnumeratePhysicalDevices( m_handle, &device_count, devices.data() );
-    for ( int i = 0; i < device_count; i++)
+    for ( uint32_t i = 0; i < device_count; i++)
     {
         m_adapters.push_back( Rc<VulkanAdapter>(new VulkanAdapter(devices[i])));
     }

@@ -2,7 +2,6 @@
 #define VKINSTANCE_H
 
 #include <vulkan/vulkan.h>
-#include "engine/vk/vk_result.h"
 #include "engine/vk/vk_adapter.h"
 #include <vector>
 #include <vulkan/vulkan_core.h>

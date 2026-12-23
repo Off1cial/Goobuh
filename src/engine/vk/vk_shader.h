@@ -21,7 +21,7 @@ class VulkanShader : public RcObject
     // fixed, make sure shaders comply
 public:
     VulkanShader(
-            const Rc<VulkanDevice>& device,
+            VulkanDevice* device,
             const char* vertex_spirv, 
             const char* fragment_spirv);
 
@@ -42,7 +42,7 @@ private:
     std::vector<uint32_t> load_spirv(const char* file);
 
 private:
-    Rc<VulkanDevice> m_device;
+    VulkanDevice* m_device;
 
     int m_numstages = 0;
     VkShaderStageFlagBits m_stages[2];

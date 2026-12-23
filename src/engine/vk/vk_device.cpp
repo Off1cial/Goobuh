@@ -29,11 +29,14 @@ VulkanDeviceQueue VulkanDevice::get_queue( uint32_t family, uint32_t index ) con
 
 
 VulkanDevice::VulkanDevice( Rc<VulkanInstance>& instance, Rc<VulkanAdapter>& adapter, VkSurfaceKHR surface )
-: m_instance(instance), m_adapter(adapter), m_surface(surface)
+: m_surface(surface), m_instance(instance), m_adapter(adapter)
 {
     
     // Create queue information
     VulkanQueueFamilies vkQFamilies = adapter->find_queue_familes(surface);
+    if (vkQFamilies.transfer == UINT32_MAX){
+        vkQFamilies.transfer = vkQFamilies.graphics;
+    }
     m_queue_families = vkQFamilies;
     uint32_t families[] = { 
         vkQFamilies.graphics, 
@@ -45,6 +48,8 @@ VulkanDevice::VulkanDevice( Rc<VulkanInstance>& instance, Rc<VulkanAdapter>& ada
 
     for (uint32_t family : families)
     {
+        if (family == UINT32_MAX)
+            continue;
         uint8_t added = 0;
         // Check if we've already added this family
         for (VkDeviceQueueCreateInfo info : q_infos)
@@ -100,6 +105,11 @@ VulkanDevice::VulkanDevice( Rc<VulkanInstance>& instance, Rc<VulkanAdapter>& ada
     query_swapchain_support();
 
     m_alloc = new VulkanMemoryAllocator( this );
+
+    m_queues.graphics = get_queue(m_queue_families.graphics, 0);
+    m_queues.transfer = get_queue(m_queue_families.transfer, 0);
+
+    m_graphics_queue = std::make_unique<VulkanQueue>(this, m_queues.graphics, VULKAN_QUEUE_GRAPHICS);
 }
 
 void VulkanDevice::populate_functions()
@@ -110,6 +120,30 @@ void VulkanDevice::populate_functions()
         (PFN_vkDestroyShaderEXT)vkGetDeviceProcAddr(m_handle, "vkDestroyShaderEXT");
     m_pfn.CmdBindShadersEXT = 
         (PFN_vkCmdBindShadersEXT)vkGetDeviceProcAddr(m_handle, "vkCmdBindShadersEXT");
+
+
+    m_pfn.CmdSetPolygonModeExt = 
+        (PFN_vkCmdSetPolygonModeEXT)vkGetDeviceProcAddr(m_handle, "vkCmdSetPolygonModeEXT");
+    m_pfn.CmdSetRasterizationSamplesEXT = 
+        (PFN_vkCmdSetRasterizationSamplesEXT)vkGetDeviceProcAddr(m_handle, "vkCmdSetRasterizationSamplesEXT");
+    m_pfn.CmdSetSampleMask = 
+        (PFN_vkCmdSetSampleMaskEXT)vkGetDeviceProcAddr(m_handle, "vkCmdSetSampleMaskEXT");
+    m_pfn.CmdSetAlphaToCoverageEnableEXT = 
+        (PFN_vkCmdSetAlphaToCoverageEnableEXT)vkGetDeviceProcAddr(m_handle, "vkCmdSetAlphaToCoverageEnableEXT");
+    m_pfn.CmdSetColorBlendEnableEXT = 
+        (PFN_vkCmdSetColorBlendEnableEXT)vkGetDeviceProcAddr(m_handle, "vkCmdSetColorBlendEnableEXT");
+    m_pfn.CmdSetColorWriteMaskEXT = 
+        (PFN_vkCmdSetColorWriteMaskEXT)vkGetDeviceProcAddr(m_handle, "vkCmdSetColorWriteMaskEXT");
+
+    m_pfn.CmdSetVertexInputEXT = 
+        (PFN_vkCmdSetVertexInputEXT)vkGetDeviceProcAddr(m_handle, "vkCmdSetVertexInputEXT");
+
+    m_pfn.CmdSetDepthClampEnableEXT = 
+        (PFN_vkCmdSetDepthClampEnableEXT)vkGetDeviceProcAddr(m_handle, "vkCmdSetDepthClampEnableEXT");
+    m_pfn.CmdSetAlphaToOneEnableEXT = 
+        (PFN_vkCmdSetAlphaToOneEnableEXT)vkGetDeviceProcAddr(m_handle, "vkCmdSetAlphaToOneEnableEXT");
+    m_pfn.CmdSetLogicOpEnableEXT = 
+        (PFN_vkCmdSetLogicOpEnableEXT)vkGetDeviceProcAddr(m_handle, "vkCmdSetLogicOpEnableEXT");
 }
 
 
@@ -123,7 +157,7 @@ Rc<VulkanImage> VulkanDevice::create_image(VkImageCreateInfo *info)
     // There has to be another way
     Rc<VulkanDevice> dev = Rc<VulkanDevice>( this );
     Rc<VulkanMemoryAllocator> alloc = Rc<VulkanMemoryAllocator>(m_alloc);
-    return new VulkanImage( dev, alloc, info );
+    return new VulkanImage( alloc, info );
 }
 
 void VulkanDevice::query_swapchain_support()
@@ -268,6 +302,7 @@ void VulkanDevice::create_swapchain( VkExtent2D extent,  VkPresentModeKHR prefer
     uint32_t image_count = 0;
     vkGetSwapchainImagesKHR(m_handle, m_swapchain.handle, &image_count, nullptr);
     m_swapchain.image_handles.resize(image_count);
+    m_swapchain.image_count = image_count;
     vkGetSwapchainImagesKHR(m_handle, m_swapchain.handle, &image_count, m_swapchain.image_handles.data());
 
     // Create image views
@@ -315,6 +350,9 @@ VulkanDevice::~VulkanDevice()
     
     destroy_swapchain();
     DebugPrint("[Vulkan]: Vulkan swapchain destroyed\n");
+
+    m_graphics_queue.reset();
+
     vkDestroyDevice( m_handle, nullptr );
     DebugPrint("[Vulkan]: Vulkan device destroyed\n");
 }

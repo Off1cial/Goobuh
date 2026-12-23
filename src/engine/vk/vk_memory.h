@@ -1,7 +1,6 @@
 #ifndef VKMEMORY_H
 #define VKMEMORY_H
 
-#include <complex>
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
 
@@ -31,7 +30,6 @@ enum VulkanMemoryFlagBits
 
 class VulkanAdapter;
 class VulkanDevice;
-class VulkanInstance;
 class VulkanMemory;
 
 struct VulkanMemory

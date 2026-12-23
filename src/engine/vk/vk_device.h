@@ -1,16 +1,21 @@
 #ifndef VKDEVICE_H
 #define VKDEVICE_H
 
+#include <memory>
+
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
 
-#include "engine/vk/vk_instance.h"
 #include "engine/vk/vk_adapter.h"
 #include "engine/vk/vk_buffer.h"
 #include "engine/vk/vk_descriptor.h"
 #include "engine/vk/vk_memory.h"
+#include "engine/vk/vk_queue.h"
 #include "engine/vk/vk_swapchain.h"
+#include "engine/vk/vk_instance.h"
 
+
+typedef struct VulkanQueueFamilies VulkanQueueFamilies;
 
 struct VulkanDeviceQueue
 {
@@ -32,6 +37,18 @@ struct VulkanDeviceFunctions{
     PFN_vkCreateShadersEXT CreateShadersEXT = nullptr;
     PFN_vkDestroyShaderEXT DestroyShadersEXT = nullptr;
     PFN_vkCmdBindShadersEXT CmdBindShadersEXT = nullptr;
+    
+    PFN_vkCmdSetPolygonModeEXT CmdSetPolygonModeExt = nullptr;
+    PFN_vkCmdSetRasterizationSamplesEXT CmdSetRasterizationSamplesEXT = nullptr;
+    PFN_vkCmdSetSampleMaskEXT CmdSetSampleMask = nullptr;
+    PFN_vkCmdSetAlphaToCoverageEnableEXT CmdSetAlphaToCoverageEnableEXT = nullptr;
+    PFN_vkCmdSetColorBlendEnableEXT CmdSetColorBlendEnableEXT = nullptr;
+    PFN_vkCmdSetColorWriteMaskEXT CmdSetColorWriteMaskEXT =  nullptr;
+    PFN_vkCmdSetVertexInputEXT CmdSetVertexInputEXT = nullptr;
+
+    PFN_vkCmdSetDepthClampEnableEXT CmdSetDepthClampEnableEXT = nullptr;
+    PFN_vkCmdSetAlphaToOneEnableEXT CmdSetAlphaToOneEnableEXT = nullptr;
+    PFN_vkCmdSetLogicOpEnableEXT CmdSetLogicOpEnableEXT = nullptr;
 };
 
 // Vulkan logical device
@@ -61,12 +78,20 @@ public:
         return m_adapter;
     }
 
+    VulkanSwapchain& swapchain() {
+        return m_swapchain;
+    }
+
     const VulkanDeviceFunctions& functions() const {
         return m_pfn;
     }
 
     const VulkanDeviceQueueSet& queues() const {
         return m_queues;
+    }
+
+    VulkanQueue& graphics_queue() {
+        return *m_graphics_queue;
     }
     
     Rc<VulkanDescriptorPool> create_descriptor_pool();
@@ -79,6 +104,7 @@ private:
     void populate_functions();
 
     void create_queue_info(VkSurfaceKHR surface, VkDeviceCreateInfo *info ); // initialisation
+    VulkanDeviceQueue get_queue( uint32_t family, uint32_t index ) const;
 
     void query_swapchain_support();
     void destroy_swapchain();
@@ -100,8 +126,8 @@ private:
 
     VulkanDeviceQueueSet m_queues{};
     VulkanQueueFamilies m_queue_families{}; 
-    VulkanDeviceQueue get_queue( uint32_t family, uint32_t index ) const;
 
+    std::unique_ptr<VulkanQueue> m_graphics_queue = nullptr;
 };
 
 #endif

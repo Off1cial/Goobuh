@@ -2,7 +2,8 @@
 
 #define VMA_IMPLEMENTATION 
 
-#include "engine/vk/vk_memory.h"
+#include "vk/vk_memory.h"
+#include "engine/vk/vk_instance.h"
 #include "engine/vk/vk_memoryutil.h"
 #include "core/error.h"
 #include "vulkan/vk_mem_alloc.h"

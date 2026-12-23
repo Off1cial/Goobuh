@@ -2,7 +2,6 @@
 #define VKADAPTER_H
 
 #include "core/util/rc.h"
-#include "vulkan/vulkan.h"
 #include "engine/vk/vk_queue.h"
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -50,7 +49,7 @@ constexpr VulkanAdapterQueueRequirements& operator |= ( VulkanAdapterQueueRequir
 }
 */
 
-
+typedef struct VulkanQueueFamilies VulkanQueueFamilies;
 
 struct VulkanAdapterFeatures
 {
