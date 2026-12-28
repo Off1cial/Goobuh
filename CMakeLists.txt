@@ -1,14 +1,9 @@
+
 cmake_minimum_required(VERSION 3.20)
 
-project(engine
-  VERSION 0.1
-  LANGUAGES C CXX ASM_NASM
-)
+project(engine VERSION 0.1 LANGUAGES C CXX ASM_NASM)
 
-# ---------------------------------------------------------------------------
-# Build configuration
-# ---------------------------------------------------------------------------
-
+# Config
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
@@ -25,161 +20,140 @@ else()
   set(CMAKE_ASM_NASM_OBJECT_FORMAT elf64)
 endif()
 
-# All generated binaries go into the project's bin/ directory.
-set(BIN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/bin")
+# Directories
+set(BIN_DIR "${PROJECT_SOURCE_DIR}/bin")
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${BIN_DIR}")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${BIN_DIR}")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${BIN_DIR}")
 
-# ---------------------------------------------------------------------------
 # Dependencies
-# ---------------------------------------------------------------------------
-
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL3 REQUIRED IMPORTED_TARGET sdl3)
-
 find_package(Vulkan REQUIRED)
 
-# ---------------------------------------------------------------------------
-# Shared build configuration
-# ---------------------------------------------------------------------------
+# General build flags
+add_library(BUILDFLAGS INTERFACE)
 
-add_library(build_flags INTERFACE)
-
-target_compile_options(build_flags INTERFACE
+target_compile_options(BUILDFLAGS INTERFACE
   $<$<COMPILE_LANGUAGE:C,CXX>:-Wall;-Wextra;-Wno-missing-field-initializers>
 )
 
 if(UNIX AND NOT APPLE)
-  target_compile_definitions(build_flags INTERFACE
+  target_compile_definitions(BUILDFLAGS INTERFACE
     LINUX
     _POSIX_C_SOURCE=200809L
     _GNU_SOURCE
   )
 
-  target_link_libraries(build_flags INTERFACE m)
+  target_link_libraries(BUILDFLAGS INTERFACE m)
 
 elseif(WIN32)
-  target_compile_definitions(build_flags INTERFACE WINDOWS)
+  target_compile_definitions(BUILDFLAGS INTERFACE WINDOWS)
 endif()
 
+# Debug/Release modifications
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-  target_compile_options(build_flags INTERFACE
+  target_compile_options(BUILDFLAGS INTERFACE
     $<$<COMPILE_LANGUAGE:C,CXX>:-g;-O0;-fno-omit-frame-pointer>
   )
 
+  target_compile_definitions(BUILDFLAGS INTERFACE _DEBUG)
+
   if(NOT WIN32)
-    target_compile_options(build_flags INTERFACE
+    target_compile_options(BUILDFLAGS INTERFACE
       -fsanitize=address,undefined
     )
 
-    target_link_options(build_flags INTERFACE
+    target_link_options(BUILDFLAGS INTERFACE
       -fsanitize=address,undefined
     )
   endif()
 
-  add_compile_definitions(_DEBUG)
-
 elseif(CMAKE_BUILD_TYPE STREQUAL "Release")
-  target_compile_options(build_flags INTERFACE
+  target_compile_options(BUILDFLAGS INTERFACE
     $<$<COMPILE_LANGUAGE:C,CXX>:-O3;-march=native;-flto>
   )
 
-  target_link_options(build_flags INTERFACE -flto)
+  target_link_options(BUILDFLAGS INTERFACE -flto)
 endif()
 
-target_compile_definitions(build_flags INTERFACE
-  RESOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resource/"
+target_compile_definitions(BUILDFLAGS INTERFACE
+  RESOURCE_DIR="${PROJECT_SOURCE_DIR}/resource/"
+  BIN_DIR="${PROJECT_SOURCE_DIR}/bin/"
 )
 
-# ---------------------------------------------------------------------------
-# Include directories
-# ---------------------------------------------------------------------------
+# Build directories
+set(SRC_DIR "${PROJECT_SOURCE_DIR}/src")
+set(THIRD_PARTY "${PROJECT_SOURCE_DIR}/include")
+set(PUBLIC_DIR "${SRC_DIR}/public")
 
-# Third-party headers.
-set(SHARED_INCLUDE_DIR
-  "${CMAKE_CURRENT_SOURCE_DIR}/include"
+# Shared sources, compiled into each module
+file(GLOB_RECURSE SRC_SHARED CONFIGURE_DEPENDS
+  "${SRC_DIR}/shared/*.c"
+  "${SRC_DIR}/shared/*.cpp"
+  "${SRC_DIR}/shared/*.asm"
 )
 
-# Project headers.
-set(PROJECT_INCLUDE_DIR
-  "${CMAKE_CURRENT_SOURCE_DIR}/src"
+# General module function
+function(module_sources OUTPUT MODULE)
+  file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
+    "${SRC_DIR}/${MODULE}/*.c"
+    "${SRC_DIR}/${MODULE}/*.cpp"
+    "${SRC_DIR}/${MODULE}/*.asm"
+  )
+
+  set(${OUTPUT} ${SOURCES} PARENT_SCOPE)
+endfunction()
+
+# Common include directories
+function(module_includes TARGET)
+  # third-party: warnings hidden
+  target_include_directories(${TARGET} SYSTEM PUBLIC "${THIRD_PARTY}")
+
+  # your code: warnings shown
+  target_include_directories(${TARGET}
+    PUBLIC "${SRC_DIR}" "${PUBLIC_DIR}"
+    PRIVATE "${SRC_DIR}/${TARGET}"
+  )
+
+  target_link_libraries(${TARGET} PRIVATE BUILDFLAGS)
+endfunction()
+
+
+# Math - static
+module_sources(SRC_MATH math)
+
+add_library(math STATIC
+  ${SRC_MATH}
+  ${SRC_SHARED}
 )
 
-set(ENGINE_INCLUDE_DIR
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/engine"
+module_includes(math)
+
+# Core - dynamic
+module_sources(SRC_CORE core)
+
+add_library(core SHARED
+  ${SRC_CORE}
+  ${SRC_SHARED}
 )
 
-set(PUBLIC_INCLUDE_DIR
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/public"
+module_includes(core)
+
+# Engine - dynamic
+module_sources(SRC_ENGINE engine)
+
+add_library(engine SHARED
+  ${SRC_ENGINE}
+  ${SRC_SHARED}
 )
 
-# ---------------------------------------------------------------------------
-# Core shared library
-# ---------------------------------------------------------------------------
-
-file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.cpp"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/core/*.asm"
-)
-
-add_library(core SHARED ${CORE_SOURCES})
-
-set_target_properties(core PROPERTIES
-  OUTPUT_NAME core
-  WINDOWS_EXPORT_ALL_SYMBOLS ON
-)
-
-target_include_directories(core
-  SYSTEM PUBLIC
-    ${SHARED_INCLUDE_DIR}
-  PUBLIC
-    ${PROJECT_INCLUDE_DIR}
-    ${ENGINE_INCLUDE_DIR}
-)
-
-target_link_libraries(core PUBLIC
-  build_flags
-)
-
-# ---------------------------------------------------------------------------
-# Engine shared library
-# ---------------------------------------------------------------------------
-
-file(GLOB_RECURSE ENGINE_SOURCES CONFIGURE_DEPENDS
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/*.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/*.cpp"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/engine/*.asm"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/math/*.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/math/*.cpp"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/math/*.asm"
-)
-
-add_library(engine SHARED ${ENGINE_SOURCES})
-
-set_target_properties(engine PROPERTIES
-  OUTPUT_NAME engine
-  WINDOWS_EXPORT_ALL_SYMBOLS ON
-)
-
-target_include_directories(engine
-  SYSTEM PUBLIC
-    ${SHARED_INCLUDE_DIR}
-  PUBLIC
-    ${PROJECT_INCLUDE_DIR}
-    ${ENGINE_INCLUDE_DIR}
-    ${PUBLIC_INCLUDE_DIR}
-)
-
-target_compile_definitions(engine PUBLIC
-  VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1
-)
+module_includes(engine)
 
 target_link_libraries(engine PRIVATE
-  build_flags
   core
+  math
   PkgConfig::SDL3
   Vulkan::Vulkan
 )
@@ -188,73 +162,83 @@ if(WIN32)
   target_link_libraries(engine PRIVATE ws2_32)
 endif()
 
-# ---------------------------------------------------------------------------
-# Game shared library
-# ---------------------------------------------------------------------------
+# Client - dynamic
+module_sources(SRC_CLIENT client)
 
-file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/game/*.c"
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/game/*.cpp"
+add_library(client SHARED
+  ${SRC_CLIENT}
+  ${SRC_SHARED}
 )
 
-add_library(game SHARED ${GAME_SOURCES})
+module_includes(client)
 
-set_target_properties(game PROPERTIES
-  PREFIX ""
-  OUTPUT_NAME game
-  WINDOWS_EXPORT_ALL_SYMBOLS ON
-)
-
-target_include_directories(game
-  SYSTEM PRIVATE
-    ${SHARED_INCLUDE_DIR}
-  PRIVATE
-    ${PROJECT_INCLUDE_DIR}
-    ${ENGINE_INCLUDE_DIR}
-    ${PUBLIC_INCLUDE_DIR}
-)
-
-target_link_libraries(game PRIVATE
-  build_flags
-)
-
-# ---------------------------------------------------------------------------
-# Launcher executable
-# ---------------------------------------------------------------------------
-
-add_executable(launcher
-  "${CMAKE_CURRENT_SOURCE_DIR}/src/launcher/main.cpp"
-)
-
-target_include_directories(launcher
-  SYSTEM PRIVATE
-    ${SHARED_INCLUDE_DIR}
-  PRIVATE
-    ${PROJECT_INCLUDE_DIR}
-    ${ENGINE_INCLUDE_DIR}
-    ${PUBLIC_INCLUDE_DIR}
-)
-
-target_link_libraries(launcher PRIVATE
-  build_flags
+target_link_libraries(client PRIVATE
   engine
   core
+  math
 )
 
-add_dependencies(launcher game)
+# Game - dynamic
+module_sources(SRC_GAME game)
+
+add_library(game SHARED
+  ${SRC_GAME}
+  ${SRC_SHARED}
+)
+
+module_includes(game)
+
+target_link_libraries(game PRIVATE
+  engine
+  core
+  math
+)
+
+# Server - dynamic
+module_sources(SRC_SERVER server)
+
+add_library(server SHARED
+  ${SRC_SERVER}
+  ${SRC_SHARED}
+)
+
+module_includes(server)
+
+target_link_libraries(server PRIVATE
+  engine
+  core
+  math
+)
+
+# Launcher - executable
+module_sources(SRC_LAUNCHER launcher)
+
+add_executable(launcher
+  ${SRC_LAUNCHER}
+  ${SRC_SHARED}
+)
+
+module_includes(launcher)
+
+target_link_libraries(launcher PRIVATE
+  engine
+  core
+  math
+)
 
 if(WIN32)
-  set_target_properties(launcher PROPERTIES
-    WIN32_EXECUTABLE FALSE
-  )
+  target_link_libraries(launcher PRIVATE ws2_32)
+
+  foreach(MODULE core engine client game server)
+    set_target_properties(${MODULE} PROPERTIES
+      WINDOWS_EXPORT_ALL_SYMBOLS ON
+    )
+  endforeach()
 endif()
 
-# ---------------------------------------------------------------------------
 # Runtime library lookup
-# ---------------------------------------------------------------------------
-
 if(UNIX AND NOT APPLE)
-  set_target_properties(engine core launcher PROPERTIES
+  set_target_properties(core engine client game server launcher PROPERTIES
     BUILD_RPATH "$ORIGIN"
     INSTALL_RPATH "$ORIGIN"
   )

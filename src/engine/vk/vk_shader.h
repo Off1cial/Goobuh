@@ -7,7 +7,7 @@
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
 
-#include "core/util/rc.h"
+#include "core/rc.h"
 
 // Make sure this class can be vertex, fragment or both
 // Make another class for compute shaders

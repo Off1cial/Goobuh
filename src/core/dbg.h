@@ -1,14 +1,14 @@
-#ifndef __CORE_ERROR_H__
-#define __CORE_ERROR_H__
+#ifndef DBG_H
+#define DBG_H
 
-#include <stdarg.h>
-#include <stdio.h>
 
-#ifdef __cplusplus
-extern "C" {
+#ifdef _DEBUG
+#define Assert( _exp ) _AssertInternal( !!(_exp), "Assertion Failed:\nFile: %s\nLine: %d\n", __FILE__, __LINE__ )
+#define Msg( ... ) _MsgInternal( __VA_ARGS__ )
+#else
+#define Assert( _exp ) (void*)0
+#define Msg( fmt, ... ) (void*)0
 #endif
-
-
 
 #define ERROR_SHADERCOMPILE "[ShaderCompilation]: "
 #define ERROR_VULKAN "[Vulkan]: "
@@ -27,18 +27,9 @@ enum EngineErrorCode : unsigned int
 class EngineException
 {
 public:
-    EngineException( EngineErrorCode code, const char* fmt, ... )
-        : m_code(code)
-    {
-        va_list args;
-        va_start( args, fmt );
+    EngineException( EngineErrorCode code, const char* fmt, ... );
 
-        vsnprintf( m_msg, buff_size, fmt, args );
-        va_end( args );
-    }
-
-
-    const EngineErrorCode code() const {
+    EngineErrorCode code() const {
         return m_code;
     }
 
@@ -54,8 +45,8 @@ private:
 };
 
 
-#ifdef __cplusplus
-}
-#endif
+// Don't call directly
+void _AssertInternal( int condition, const char* fmt, ... );
+void _MsgInternal( const char* fmt, ... );
 
 #endif

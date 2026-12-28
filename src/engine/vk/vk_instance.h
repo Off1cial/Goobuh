@@ -6,7 +6,7 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-#include "core/util/rc.h"
+#include "core/rc.h"
 
 class VulkanAdapter;
 

@@ -1,6 +1,8 @@
+#include <SDL3/SDL_vulkan.h>
+#include <vulkan/vulkan_core.h>
+
 #include "engine/vk/vk_context.h"
 
-#include "core/error.h"
 #include "engine/vk/vk_adapter.h"
 #include "engine/vk/vk_instance.h"
 
@@ -10,8 +12,6 @@
 #include "engine/vk/vk_cmdlist.h"
 #include "engine/vk/vk_cmdpool.h"
 #include "engine/vk/vk_queue.h"
-#include <SDL3/SDL_vulkan.h>
-#include <vulkan/vulkan_core.h>
 
 VulkanContext::VulkanContext( const char* pTitle, uint16_t window_width, uint16_t window_height )
 {
@@ -38,7 +38,7 @@ VulkanContext::~VulkanContext()
     m_device = nullptr;
 
     SDL_Vulkan_DestroySurface( m_instance->handle(), m_surface, nullptr );
-    DebugPrint("[Vulkan]: Vulkan system destoryed\n");
+    Msg("[Vulkan]: Vulkan system destoryed\n");
 }
 
 bool VulkanContext::Initialise(const char *pTitle, uint16_t window_width, uint16_t window_height)
@@ -77,14 +77,14 @@ bool VulkanContext::InitWindow(const char *title, int width, int height)
 {
     if (!SDL_Init( SDL_INIT_VIDEO ))
     {
-        Error( ERROR_SDL "Failed to initialise video\n" );
+        Msg( ERROR_SDL "Failed to initialise video\n" );
         return false;
     }
     
     m_window = SDL_CreateWindow( title, width, height, SDL_WINDOW_VULKAN);
     if (nullptr == m_window)
     {
-        Error( ERROR_SDL "Failed to create SDL window\n");
+        Msg( ERROR_SDL "Failed to create SDL window\n");
         return false;
     }
     
@@ -118,7 +118,7 @@ bool VulkanContext::InitInstance()
     VkResult  instance_result = m_instance->build( &createInfo );
     if (instance_result != VK_SUCCESS)
     {
-        Error( ERROR_VULKAN "Failed to create vulkan instance\n" );
+        Msg( ERROR_VULKAN "Failed to create vulkan instance\n" );
         return false;
     }
 
@@ -130,7 +130,7 @@ bool VulkanContext::InitSurfaceKHR()
 {
     if (!SDL_Vulkan_CreateSurface( m_window, m_instance->handle(), nullptr, &m_surface))
     {
-        Error( ERROR_VULKAN, "Failed to craete vulkan surface\n");
+        Msg( ERROR_VULKAN, "Failed to craete vulkan surface\n");
         return false;
     }
     return true;
@@ -183,7 +183,7 @@ bool VulkanContext::InitAdapter()
 
     if (!m_adapter)
     {
-        Error( ERROR_VULKAN "Failed to find a physical device with the requested specifications\n");
+        Msg( ERROR_VULKAN "Failed to find a physical device with the requested specifications\n");
         return false;
     }
     

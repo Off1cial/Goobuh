@@ -1,7 +1,7 @@
 #ifndef IS_INPUT_H
 #define IS_INPUT_H
 
-#include "core/defs.h"
+#include "shared/defs.h"
 #include <SDL3/SDL.h>
 
 enum KeyCode_t
@@ -47,5 +47,8 @@ typedef struct InputEvent_t
 } InputEvent_t;
 
 KeyCode_t IN_StringToCode( const char* str );
+
+
+
 
 #endif

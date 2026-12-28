@@ -1,6 +1,7 @@
 #include "engine/shared/cvar.h"
 #include "engine/shared/hash.h"
-#include "core/defs.h"
+#include "shared/defs.h"
+#include <stdio.h>
 
 #define CVAR_BUCKETS 64
 

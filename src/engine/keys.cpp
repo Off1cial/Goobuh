@@ -1,6 +1,11 @@
+#include <stdio.h>
 #include <SDL3/SDL.h>
-#include "core/assert.h"
+
 #include "public/inputsystem/input.h"
+#include "core/dbg.h"
+
+
+#include "engine/clientlib.h"
 
 typedef enum 
 {
@@ -57,9 +62,13 @@ static bool FilterKey( const InputEvent_t& event, KeyTarget_t target, FilterKeyF
 
 static bool HandleClientKey( const InputEvent_t& event)
 {
-   printf("Client key my beloved\n"); 
-   // If the client DLL is present  and the client input parsed it correctly
-   return true;
+    printf("Client key my beloved\n"); 
+    KeyCode_t code = (KeyCode_t)event.data[0];
+    // If the client DLL is present  and the client input parsed it correctly
+    if (g_ClientLib && g_ClientLib->IN_KeyEvent( event.type, code, s_pKeyInfo[code].binding )){
+        return true; // Successfully filtered, tell the engine to return the KeyUp to the client
+    }
+    return false;
 }
 
 static bool HandleEngineKey( const InputEvent_t& event )
@@ -77,14 +86,12 @@ void Key_Event( const InputEvent_t &event )
     KeyCode_t code = (KeyCode_t)event.data[0];
     bool bDown = event.type != IE_ButtonReleased;
     
-
     if (s_pKeyInfo[code].down && bDown){
         // This key is already down
         return;
     }
 
-    s_pKeyInfo[code].down = bDown;
-    
+    s_pKeyInfo[code].down = bDown;    
     if ( FilterKey( event, KEY_TARGET_GUI, HandleGUIKey ) )     
         return;
     

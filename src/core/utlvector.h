@@ -1,8 +1,9 @@
 #ifndef UTLVECTOR_H
 #define UTLVECTOR_H
 
+#pragma GCC diagnostic ignored "-Wsign-compare"
 
-#include "core/util/utlmemory.h"
+#include "core/utlmemory.h"
 
 // Genuinely annoying to type
 #define TEMP_TM template <typename T, typename M>
@@ -23,7 +24,7 @@ public:
     void Purge();
 
     // Valid index for accessing
-    bool IsValidIndex( int index ) const { return (uint32)index < m_iCount; }
+    bool IsValidIndex( int index ) const { return (uint32_t)index < m_iCount; }
     int AddToHead( const T &src );
     int AddToTail( const T &src );
 
@@ -34,8 +35,8 @@ public:
     T& Element( int index ) { return m_memory[index]; }
     const T& Element( int index ) const { return m_memory[index]; }
 
-    const T& operator[]( uint32 i ) const;
-    T& operator[]( uint32 i );
+    const T& operator[]( uint32_t i ) const;
+    T& operator[]( uint32_t i );
 
     // Requires that 'T' has an == operator
     int Find( const T &src ) const;
@@ -55,7 +56,7 @@ private:
     void ShiftElementsLeft( int fromInclusive, int numPlaces = 1 );
 
 private:
-    uint32 m_iCount = 0;
+    int m_iCount = 0;
     Memory m_memory;
 
 };
@@ -84,14 +85,14 @@ CUtlVector<T, M>::~CUtlVector()
 }
 
 template <typename T, typename M>
-inline const T& CUtlVector<T, M>::operator[](uint32 i) const
+inline const T& CUtlVector<T, M>::operator[](uint32_t i) const
 {
     Assert(i < m_iCount);
     return m_memory[i];
 }
 
 template <typename T, typename M>
-inline T& CUtlVector<T, M>::operator[](uint32 i)
+inline T& CUtlVector<T, M>::operator[](uint32_t i)
 {
     Assert(i < m_iCount);
     return m_memory[i];

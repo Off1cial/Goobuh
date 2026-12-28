@@ -6,8 +6,6 @@
 #include "vulkan/vk_mem_alloc.h"
 #include "engine/vk/vk_memoryutil.h"
 
-#include "core/error.h"
-
 VulkanBuffer::VulkanBuffer(
     VulkanDevice *device,
     const VulkanBufferCreateInfo *info,
@@ -34,7 +32,6 @@ VulkanBuffer::VulkanBuffer(
         &m_handle.memory.info
     );
 
-    DebugPrint("[Vulkan]: Buffer created\n");
 }
 
 VulkanBuffer::~VulkanBuffer()
@@ -43,5 +40,4 @@ VulkanBuffer::~VulkanBuffer()
         return;
 
     vmaDestroyBuffer(m_alloc->vma_allocator(), m_handle.handle, m_handle.memory.allocation);
-    DebugPrint("[Vulkan]: Buffer destroyed\n");
 }

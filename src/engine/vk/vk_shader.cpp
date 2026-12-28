@@ -1,5 +1,4 @@
 #include "engine/vk/vk_shader.h"
-#include "core/error.h"
 #include "engine/vk/vk_device.h"
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
@@ -50,7 +49,7 @@ VulkanShader::VulkanShader(
     m_numstages = 2;
     
 
-    DebugPrint("[Vulkan]: Shader object created\n");
+    Msg("[Vulkan]: Shader object created\n");
 }
 
 
@@ -60,7 +59,7 @@ VulkanShader::~VulkanShader()
         if (shader != VK_NULL_HANDLE)
             m_device->functions().DestroyShadersEXT(m_device->handle(), shader, nullptr);
     }
-    DebugPrint("[Vulkan]: Shader object destroyed\n");
+    Msg("[Vulkan]: Shader object destroyed\n");
 }
 
 

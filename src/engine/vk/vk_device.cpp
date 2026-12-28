@@ -2,8 +2,6 @@
 #include <memory>
 #include <vulkan/vulkan_core.h>
 
-#include "core/error.h"
-#include "core/defs.h"
 #include "engine/vk/vk_memory.h"
 #include "engine/vk/vk_queue.h"
 
@@ -331,7 +329,6 @@ void VulkanDevice::create_swapchain( VkExtent2D extent,  VkPresentModeKHR prefer
         vkCreateImageView(m_handle, &view_info, nullptr, &m_swapchain.image_views[i]);
     }
 
-    DebugPrint("[Vulkan]: Vulkan swapchain created\n");
 }
 
 
@@ -349,12 +346,10 @@ VulkanDevice::~VulkanDevice()
     delete m_alloc;
     
     destroy_swapchain();
-    DebugPrint("[Vulkan]: Vulkan swapchain destroyed\n");
 
     m_graphics_queue.reset();
 
     vkDestroyDevice( m_handle, nullptr );
-    DebugPrint("[Vulkan]: Vulkan device destroyed\n");
 }
 
 

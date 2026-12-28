@@ -8,7 +8,7 @@
 
 #include "engine/vk/vk_device.h"
 #include "engine/vk/vk_queue.h"
-#include "core/util/rc.h"
+#include "core/rc.h"
 
 
 class VulkanShader;

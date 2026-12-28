@@ -17,14 +17,14 @@
     #include <unistd.h>
 #endif
 
-#include "core/defs.h"
+#include "shared/defs.h"
 
 
 
 typedef struct netaddr_t
 {
-    u32 ip;
-    u16 port;
+    uint32_t ip;
+    uint16_t port;
 
     FORCEINLINE bool operator== (const netaddr_t& other)
     {

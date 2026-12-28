@@ -1,7 +1,7 @@
 #ifndef COMMANDLINE_H
 #define COMMANDLINE_H
 
-#include "core/defs.h"
+#include "shared/defs.h"
 
 class CCommandLine
 {

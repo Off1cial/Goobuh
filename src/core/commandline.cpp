@@ -1,6 +1,5 @@
-#include <string.h>
-#include "core/util/commandline.h"
-#include "core/assert.h"
+#include "core/dbg.h"
+#include "core/commandline.h"
 
 CCommandLine* CommandLine = NULL;
 
@@ -8,7 +7,7 @@ void CCommandLine::CreateCommandLine( int argc, char **argv )
 {
     Assert( argc < MAX_PARAMS );
     if (argc >= MAX_PARAMS){
-        printf("Command line has too many parameters!\n");
+        Msg("Command line has too many parameters!\n");
         return;
     }
     

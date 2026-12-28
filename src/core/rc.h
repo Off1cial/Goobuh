@@ -1,8 +1,8 @@
 #ifndef __RC_H__
 #define __RC_H__
 
-#include "core/defs.h"
-#include "core/assert.h"
+#include "shared/defs.h"
+#include "core/dbg.h"
 #include <atomic>
 #include <cstdint>
 #include <type_traits>

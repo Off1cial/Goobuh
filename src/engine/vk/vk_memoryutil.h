@@ -1,7 +1,7 @@
 #ifndef VKMEMUTIL_H
 #define VKMEMUTIL_H
 
-#include "core/assert.h"
+#include "core/dbg.h"
 #include "vulkan/vk_mem_alloc.h"
 #include "engine/vk/vk_memory.h"
 

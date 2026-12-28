@@ -1,8 +1,10 @@
+#include <vulkan/vulkan_core.h>
+
+#include "core/dbg.h"
+
 #include "engine/vk/vk_cmdpool.h"
-#include "core/assert.h"
 #include "engine/vk/vk_device.h"
 #include "engine/vk/vk_queue.h"
-#include <vulkan/vulkan_core.h>
 
 VulkanCommandPool::VulkanCommandPool(VulkanDevice *device)
     : m_device(device)
@@ -26,7 +28,7 @@ VulkanCommandPool::VulkanCommandPool(VulkanDevice *device)
         Assert(res == VK_SUCCESS);
         (void)res; // No unused warning
     }
-    DebugPrint("[Vulkan]: Command pool created\n");
+    Msg("[Vulkan]: Command pool created\n");
 }
 
 VulkanCommandPool::~VulkanCommandPool()
@@ -35,7 +37,7 @@ VulkanCommandPool::~VulkanCommandPool()
         if (q.pool != VK_NULL_HANDLE)
             vkDestroyCommandPool(m_device->handle(), q.pool, nullptr);
     }
-    DebugPrint("[Vulkan]: Command pool destroyed\n");
+    Msg("[Vulkan]: Command pool destroyed\n");
 }
 
 VkCommandBuffer VulkanCommandPool::alloc(VulkanQueueType queue_type)

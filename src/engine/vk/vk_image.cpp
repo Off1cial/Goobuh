@@ -1,5 +1,4 @@
 #include "engine/vk/vk_image.h"
-#include "core/error.h"
 #include "engine/vk/vk_memory.h"
 #include "vulkan/vk_mem_alloc.h"
 #include <vulkan/vulkan_core.h>
@@ -33,7 +32,7 @@ VulkanImage::VulkanImage( Rc<VulkanMemoryAllocator>& allocator, VkImageCreateInf
 
 VulkanImage::~VulkanImage()
 {
-    DebugPrint("[Vulkan]: image destroyed\n");
+    Msg("[Vulkan]: image destroyed\n");
     vmaDestroyImage( m_allocator->vma_allocator(), m_handle, m_memory.allocation );
 }
 

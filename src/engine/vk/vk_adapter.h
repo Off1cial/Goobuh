@@ -1,7 +1,7 @@
 #ifndef VKADAPTER_H
 #define VKADAPTER_H
 
-#include "core/util/rc.h"
+#include "core/rc.h"
 #include "engine/vk/vk_queue.h"
 #include <vector>
 #include <vulkan/vulkan_core.h>

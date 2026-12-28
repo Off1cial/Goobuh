@@ -3,7 +3,7 @@
 
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
-#include "core/util/rc.h"
+#include "core/rc.h"
 #include "engine/vk/vk_memory.h"
 
 class VulkanDevice;

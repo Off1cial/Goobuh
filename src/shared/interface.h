@@ -13,12 +13,19 @@
     #define HMODULE void*
 #endif
 
+
+#ifdef _WIN32
+#define MODULE_LOCAL
+#else
+#define MODULE_LOCAL __attribute__((visibility("hidden")))
+#endif
+
 typedef void* (*CreateInterfaceFn)( const char *pName, int *pReturnCode );
 typedef void* (*InstanceInstantiateFn)();
 
 class SystemModule;
 
-class InterfaceEntry
+class MODULE_LOCAL InterfaceEntry
 {
 public:
     InterfaceEntry( InstanceInstantiateFn fn, const char *pName );
@@ -30,7 +37,12 @@ public:
     static InterfaceEntry* s_pInterfaceRegistry;
 };
 
-LIB_EXPORT void* CreateInterface( const char *pName, int *pReturnCode );
+extern "C" LIB_EXPORT void* CreateInterface( const char *pName, int *pReturnCode );
+
+MODULE_LOCAL void* CreateInterfaceInternal(
+    const char* pName,
+    int* pReturnCode
+);
 
 // Search by name or pointer comparison
 extern CreateInterfaceFn Sys_GetFactory( SystemModule *pModule );
@@ -40,6 +52,9 @@ extern CreateInterfaceFn Sys_GetFactoryThis( void ); // No arguments, we know wh
 // bDontLoad: Just return the handle if it's loaded
 extern SystemModule *Sys_LoadModule( const char *pModuleName, bool bDontLoad = false );
 extern void          Sys_UnloadModule( SystemModule* pModule );
+
+
+HMODULE Sys_LoadLibrary( const char *pLibName, bool bDontLoad );
 
 // Macro that
 // 1. Creates the function that returns a pointer to the derived class, then cast to an interface pointer

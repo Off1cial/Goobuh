@@ -1,7 +1,7 @@
 #ifndef __MATRIX_H__
 #define __MATRIX_H__
 
-#include "core/defs.h"
+#include "shared/defs.h"
 #include "math/vector.h"
 
 #define MatrixMN Matrix<M,N>

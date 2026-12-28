@@ -1,5 +1,4 @@
 #include "engine/vk/vk_instance.h"
-#include "core/error.h"
 #include <stdexcept>
 #include <vulkan/vulkan_core.h>
 
@@ -13,13 +12,13 @@ VkResult VulkanInstance::build( VkInstanceCreateInfo * info )
 
     if (!fetch_validation_layers())
     {
-        Error( ERROR_VULKAN "Unable to fetch validation layers, or the instance supports none\n");
+        Msg( ERROR_VULKAN "Unable to fetch validation layers, or the instance supports none\n");
         return (VkResult)-1;
     }
 
     if (!check_validation_layers( validation_layer))
     {
-        Error( ERROR_VULKAN "Requested validation layers aren't supported\n");
+        Msg( ERROR_VULKAN "Requested validation layers aren't supported\n");
         return (VkResult)-1; // Not the correct error code, but VK_SUCCESS is 0 so false would be wrong
     }
 
@@ -52,7 +51,7 @@ bool VulkanInstance::fetch_validation_layers()
 
     if (!layer_count)
     {
-        Error( ERROR_VULKAN "Instance does not support layers\n");
+        Msg( ERROR_VULKAN "Instance does not support layers\n");
         return false;
     }
     vkEnumerateInstanceLayerProperties( &layer_count, m_supported_layers.data());
@@ -76,7 +75,7 @@ bool VulkanInstance::check_validation_layers(std::vector<const char *> &validati
 
         if (!layer_found)
         {
-            Error( ERROR_VULKAN "Instance does not supported requested layer: %s\n", layer );
+            Msg( ERROR_VULKAN "Instance does not supported requested layer: %s\n", layer );
             display_validation_layers();
             return false;
         }

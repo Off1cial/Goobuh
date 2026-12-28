@@ -1,11 +1,14 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include "core/interface.h"
+#include "shared/interface.h"
+#include "core/dbg.h"
 
 #ifndef _WIN32
 #include <dlfcn.h>
 #endif
+
+
 
 InterfaceEntry *InterfaceEntry::s_pInterfaceRegistry = NULL;
 
@@ -14,13 +17,14 @@ InterfaceEntry *InterfaceEntry::s_pInterfaceRegistry = NULL;
 InterfaceEntry::InterfaceEntry( InstanceInstantiateFn fn, const char *pName )
     : m_pName(pName)
 {
+    Msg("Registering interface: %s\n", pName);
     m_pFn = fn;
     m_pNext = s_pInterfaceRegistry;
     s_pInterfaceRegistry = this;
 }
 
 // I'm not too sure on the use of the internal split
-void *CreateInterfaceInternal( const char *pName, int *pReturnCode )
+MODULE_LOCAL void *CreateInterfaceInternal( const char *pName, int *pReturnCode )
 {
     InterfaceEntry* entry = NULL;
 
@@ -28,10 +32,11 @@ void *CreateInterfaceInternal( const char *pName, int *pReturnCode )
     for (entry = InterfaceEntry::s_pInterfaceRegistry; entry; entry = entry->m_pNext){
         if (strcmp(pName, entry->m_pName) == 0){
             if (pReturnCode) *pReturnCode = 1;
-            return entry;
+            return entry->m_pFn();
         }
     }
-    *pReturnCode = 0;
+    if (pReturnCode) *pReturnCode = 0;
+    Msg("Failed to find interface with name: %s\n", pName);
     return NULL;
 }
 
@@ -101,4 +106,29 @@ CreateInterfaceFn Sys_GetFactory( const char *pName )
 CreateInterfaceFn Sys_GetFactoryThis( void )
 {
     return &CreateInterfaceInternal;
+}
+
+
+
+HMODULE Sys_LoadLibrary( const char *pLibName, bool bDontLoad )
+{
+
+    char path[512];
+    snprintf(path, 512, "%s%s", BIN_DIR, pLibName);
+
+    #ifdef _WIN32
+    // Whatever windows does
+    #else
+    
+    int open_flags = (bDontLoad) ? RTLD_NOW | RTLD_NOLOAD : RTLD_NOW ;
+    HMODULE mod = dlopen( path, open_flags );
+    if (!mod && !(open_flags & bDontLoad)){
+        // If we did want to load the file, and it failed..
+        // Try with the lib prefix?
+        const char* pError = dlerror();
+        if (pError)
+            printf( "Error opening lib: %s\n", pError );
+    }
+    return mod;
+    #endif
 }

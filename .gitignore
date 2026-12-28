@@ -4,6 +4,7 @@ build-vs/
 .cache/
 .vscode/
 .idea/
+bin/
 cmake-build-debug/
 resource/shaders/spirv/
 

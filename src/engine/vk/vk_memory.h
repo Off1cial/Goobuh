@@ -1,11 +1,11 @@
-#ifndef VKMEMORY_H
-#define VKMEMORY_H
+#ifndef VK_MEMORY_H
+#define VK_MEMORY_H
 
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
 
 #include "vulkan/vk_mem_alloc.h"
-#include "core/util/rc.h"
+#include "core/rc.h"
 
 
 struct VulkanDeviceMemory
@@ -70,3 +70,4 @@ private:
 };
 
 #endif
+ 

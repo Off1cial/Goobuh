@@ -5,7 +5,7 @@
 
 #include <vulkan/vulkan.h>
 
-#include "core/util/rc.h"
+#include "core/rc.h"
 #include "engine/vk/vk_cmdpool.h"
 #include "engine/vk/vk_cmdlist.h"
 

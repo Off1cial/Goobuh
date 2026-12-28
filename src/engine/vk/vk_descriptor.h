@@ -2,7 +2,7 @@
 #define VKDESCRIPTOR_H
 
 #include <vulkan/vulkan.h>
-#include "core/util/rc.h"
+#include "core/rc.h"
 
 class VulkanBuffer;
 

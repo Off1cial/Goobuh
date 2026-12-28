@@ -1,7 +1,8 @@
 #ifndef __VECTOR_H__
 #define __VECTOR_H__
 
-#include "core/defs.h"
+#include <math.h>
+#include "shared/defs.h"
 
 #define Vec2String( v ) "(%0.2f, %0.2f, %0.2f)\n", (v).x, (v).y, (v).z
 

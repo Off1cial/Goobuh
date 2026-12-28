@@ -1,8 +1,43 @@
 #include <stdio.h>
 
-#include "core/util/commandline.h"
+#include "core/commandline.h"
+#include "core/utlvector.h"
 
-#include "core/util/utlvector.h"
+#include "shared/interface.h"
+#include "public/enginelib.h"
+
+IEngineLib* g_EngineLib = NULL;
+
+
+static bool LoadEngine( void )
+{
+#ifdef _WIN32
+#define ENGPATH "engine.dll"
+#else 
+#define ENGPATH "libengine.so"
+#endif
+
+    HMODULE engineModule = Sys_LoadLibrary( ENGPATH, false );
+    if (!engineModule){
+
+        Msg("Failed to find engine module: %s\n", ENGPATH);
+        return false;
+
+    }
+
+    CreateInterfaceFn factory = Sys_GetFactory(reinterpret_cast<SystemModule*>(engineModule));
+    if (!factory){
+        Msg("Failed to find engine interface factory");
+        return false;
+    }
+
+    int code = 0;
+    g_EngineLib = (IEngineLib*)factory("EngineVersion0", &code);
+
+    return NULL != g_EngineLib;
+#undef ENGPATH
+}
+
 
 int main(int argc, char *argv[])
 {
@@ -19,5 +54,13 @@ int main(int argc, char *argv[])
     my_vector.AddToHead(2);
 
     printf("Hello, world!\nHas -hello = %d\n", CommandLine->HasParam("-hello"));
+
+    LoadEngine();
+    if (g_EngineLib){
+        g_EngineLib->Init();
+    }
+
+    g_EngineLib->Run();
+
     return 0;
 }

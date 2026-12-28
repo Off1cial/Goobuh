@@ -1,9 +1,6 @@
 #include "engine/vk/vk_adapter.h"
-#include "engine/vk/vk_queue.h"
-#include "core/assert.h"
-#include "core/error.h"
+#include "core/dbg.h"
 
-#include <queue>
 #include <vulkan/vulkan_core.h>
 #include <string.h>
 
@@ -66,7 +63,7 @@ bool VulkanAdapter::supports_features(
 #define CHECK(group, feature) \
     if (req->group.feature && !m_features.group.feature) \
     { \
-        Error( ERROR_VULKAN, "Failed to match requirement: %s\n", #feature); \
+        Msg( ERROR_VULKAN, "Failed to match requirement: %s\n", #feature); \
         return false; \
     } 
 
@@ -161,9 +158,7 @@ bool VulkanAdapterSelector::evaluate(
 
     if (properties.properties.apiVersion < requirements.miniumm_api_version )
     {
-        #ifdef _DEBUG
-        Error( ERROR_VULKAN "Found a device which does not support the minium API version\n");
-        #endif
+        Msg( ERROR_VULKAN "Found a device which does not support the minium API version\n");
         return false;
     }
 
@@ -172,7 +167,7 @@ bool VulkanAdapterSelector::evaluate(
         if (!adapter.supports_extension(extension))
         {
             #ifdef _DEBUG
-            Error( ERROR_VULKAN "Found a device that does not match the required extension: %s\n", extension);
+            Msg( ERROR_VULKAN "Found a device that does not match the required extension: %s\n", extension);
             #endif
             return false;
         }
@@ -181,7 +176,7 @@ bool VulkanAdapterSelector::evaluate(
     if (!adapter.supports_features(&requirements.required_features))
     {
         #ifdef _DEBUG
-        Error( ERROR_VULKAN "Found a device which does not match the required features\n");
+        Msg( ERROR_VULKAN "Found a device which does not match the required features\n");
         #endif
         return false;
     }
@@ -189,9 +184,9 @@ bool VulkanAdapterSelector::evaluate(
     VulkanQueueFamilies queue_families = adapter.find_queue_familes( requirements.surface );
     #ifdef _DEBUG   
     // Display queue_families
-    printf("Graphics queue family = %d\n", queue_families.graphics);
-    printf("Transfer queue family = %d\n", queue_families.transfer);
-    printf("Compute queue family = %d\n", queue_families.compute);
+    //printf("Graphics queue family = %d\n", queue_families.graphics);
+    //printf("Transfer queue family = %d\n", queue_families.transfer);
+    //printf("Compute queue family = %d\n", queue_families.compute);
     #endif
 
 #define REQUIRES_QUEUE( queue_type ) \
@@ -222,7 +217,7 @@ Rc<VulkanAdapter> VulkanAdapterSelector::select(const std::vector<Rc<VulkanAdapt
 #ifdef _DEBUG
     if (adapters.empty())
     {
-        Error( ERROR_VULKAN "Found no vulkan-compatible devices\n");
+        Msg( ERROR_VULKAN "Found no vulkan-compatible devices\n");
         return nullptr;
     }
 #endif
@@ -231,7 +226,7 @@ Rc<VulkanAdapter> VulkanAdapterSelector::select(const std::vector<Rc<VulkanAdapt
         if (evaluate( adapter.value(), requirements))
         {
 #ifdef _DEBUG
-            printf("Found vulkan device: %s\n", adapter.value().device_name());
+            Msg("Found vulkan device: %s\n", adapter.value().device_name());
 #endif
             adapter->set_requirements(requirements);
             return adapter;

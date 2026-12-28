@@ -1,13 +1,14 @@
-#ifndef __ALLOCATOR_H__
-#define __ALLOCATOR_H__
+#ifndef ALLOCATOR_H
+#define ALLOCATOR_H
 
-#include <assert.h>
-#include <stdint.h>
-#include <stdlib.h>
 #include <type_traits>
 #include <utility>
-#include "core/defs.h"
-#include "core/assert.h"
+#include <new>
+#include "shared/defs.h"
+#include "core/dbg.h"
+
+
+#pragma GCC diagnostic ignored "-Wsign-compare"
 
 #define INVALID_ALLOCATION 0xDEADBEEF
 #define GROWTH_MAX 3.0F
@@ -19,14 +20,14 @@ template <typename T>
 class CUtlMemory
 {
 public:
-    explicit CUtlMemory( uint32 initSize = 0, float growFactor = 0.0f );
+    explicit CUtlMemory( uint32_t initSize = 0, float growFactor = 0.0f );
     // Initialise with a pre-defined set of data,
     // Copies the data, does not share the allocation
-    explicit CUtlMemory( T* pData, uint32 initSize, float growFactor );
+    explicit CUtlMemory( T* pData, uint32_t initSize, float growFactor );
     ~CUtlMemory();
     
     T* Base() const { return m_pData; };
-    int32 Size() const;
+    int32_t Size() const;
     float GrowthFactor() const;
     // Elements should be strictly accessed by index, 
     // never pointer as realloc will invalid pointers
@@ -37,20 +38,20 @@ public:
     void Grow( int num );
     void EnsureCapacity( int capacity );
     // Array-style access
-    T operator[]( int32 i ) const;
-    T& operator[] (int32 i );
+    T operator[]( int32_t i ) const;
+    T& operator[] (int32_t i );
 
 private:
     
 protected:
     T* m_pData = nullptr;
-    uint32 m_iSize = 0; 
+    int m_iSize = 0; 
     float m_fGrowth = 0.0f;
 
 };
 
 template <typename T>
-CUtlMemory<T>::CUtlMemory( uint32 initSize, float growFactor )
+CUtlMemory<T>::CUtlMemory( uint32_t initSize, float growFactor )
 {
     Assert( initSize < SIZE_MAX / sizeof(T) );    
     Assert( growFactor >= 0.0f );
@@ -89,7 +90,7 @@ inline void Destruct( T* pMemory )
 }
 
 template <typename T>
-CUtlMemory<T>::CUtlMemory( T* pData, uint32 initSize, float growFactor )
+CUtlMemory<T>::CUtlMemory( T* pData, uint32_t initSize, float growFactor )
 {
     Assert( initSize < SIZE_MAX / sizeof(T) && initSize > 0 );    
     Assert( growFactor >= 0.0f );
@@ -142,7 +143,7 @@ void CUtlMemory<T>::Grow( int num )
     m_pData = alloc;
     m_iSize += num;
 #ifdef _DEBUG
-printf("CUtlMemory: Growth from %dB to %dB\n", m_iSize * sizeof(T), sizeof(T) * (m_iSize + num));
+//printf("CUtlMemory: Growth from %dB to %dB\n", m_iSize * sizeof(T), sizeof(T) * (m_iSize + num));
 #endif
 }
 
@@ -154,7 +155,7 @@ CUtlMemory<T>::~CUtlMemory()
 }
 
 template <typename T>
-int32 CUtlMemory<T>::Size() const
+int32_t CUtlMemory<T>::Size() const
 {
     return m_iSize;
 }
@@ -166,14 +167,14 @@ float CUtlMemory<T>::GrowthFactor() const
 }
 
 template <typename T>
-T CUtlMemory<T>::operator[](int32 i) const
+T CUtlMemory<T>::operator[](int32_t i) const
 {
     Assert(i >= 0 && i < m_iSize);
     return m_pData[i];
 }
 
 template <typename T>
-T& CUtlMemory<T>::operator[](int32 i)
+T& CUtlMemory<T>::operator[](int32_t i)
 {
     Assert(i >= 0 && i < m_iSize);
     return m_pData[i];

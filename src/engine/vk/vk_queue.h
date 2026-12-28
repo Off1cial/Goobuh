@@ -7,7 +7,7 @@
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
 
-#include "core/util/rc.h"
+#include "core/rc.h"
 
 class VulkanCommandList;
 class VulkanDevice;
