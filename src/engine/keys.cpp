@@ -17,7 +17,7 @@ typedef enum
 
 struct KeyInfo_t
 {
-    KeyTarget_t uptarget = KEY_TARGET_CLIENT;
+    KeyTarget_t uptarget = KEY_TARGET_ANY;
     char *binding = NULL;
     bool down = false;
 };
@@ -44,17 +44,20 @@ static bool FilterKey( const InputEvent_t& event, KeyTarget_t target, FilterKeyF
     
     // We make sure the same system that received the down motion receives the release
     if (bDown){
-        Assert( s_pKeyInfo[code].uptarget != KEY_TARGET_ANY );
-        s_pKeyInfo[code].uptarget = target;
+        if(bFiltered)
+            s_pKeyInfo[code].uptarget = target;
     }else{
         // Key was released
         if (s_pKeyInfo[code].uptarget == target){
             s_pKeyInfo[code].uptarget = KEY_TARGET_ANY; // Reset targetting
             bFiltered = true; // success
-        }else{
+        }
+        /*
+        else{
             // We have just given the release to the wrong target
             Assert( bFiltered );
         }
+        */
     }
 
     return bFiltered;
@@ -92,8 +95,8 @@ void Key_Event( const InputEvent_t &event )
     }
 
     s_pKeyInfo[code].down = bDown;    
-    if ( FilterKey( event, KEY_TARGET_GUI, HandleGUIKey ) )     
-        return;
+    //if ( FilterKey( event, KEY_TARGET_GUI, HandleGUIKey ) )     
+      //  return;
     
     if ( FilterKey( event, KEY_TARGET_CLIENT, HandleClientKey ) )
         return;

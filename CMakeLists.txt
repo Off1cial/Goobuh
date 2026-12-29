@@ -210,6 +210,18 @@ target_link_libraries(server PRIVATE
   math
 )
 
+# Physics - dynamic
+module_sources(SRC_PHYSICS physics)
+add_library(physics SHARED
+    ${SRC_PHYSICS}
+    ${SRC_SHARED}
+)
+module_includes(physics)
+target_link_libraries(physics PRIVATE
+   core
+   math
+)
+
 # Launcher - executable
 module_sources(SRC_LAUNCHER launcher)
 
@@ -238,7 +250,7 @@ endif()
 
 # Runtime library lookup
 if(UNIX AND NOT APPLE)
-  set_target_properties(core engine client game server launcher PROPERTIES
+  set_target_properties(core engine client game server physics launcher PROPERTIES
     BUILD_RPATH "$ORIGIN"
     INSTALL_RPATH "$ORIGIN"
   )

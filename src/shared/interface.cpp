@@ -27,7 +27,8 @@ InterfaceEntry::InterfaceEntry( InstanceInstantiateFn fn, const char *pName )
 MODULE_LOCAL void *CreateInterfaceInternal( const char *pName, int *pReturnCode )
 {
     InterfaceEntry* entry = NULL;
-
+    Msg("Registry address: %p\n",
+    (void*)InterfaceEntry::s_pInterfaceRegistry);
     // Check the linked list of interface entries
     for (entry = InterfaceEntry::s_pInterfaceRegistry; entry; entry = entry->m_pNext){
         if (strcmp(pName, entry->m_pName) == 0){
@@ -105,6 +106,13 @@ CreateInterfaceFn Sys_GetFactory( const char *pName )
 
 CreateInterfaceFn Sys_GetFactoryThis( void )
 {
+   Dl_info info;
+    dladdr((void*)&CreateInterfaceInternal, &info);
+
+    Msg("Factory function: %p, module: %s\n",
+        (void*)&CreateInterfaceInternal,
+        info.dli_fname);
+
     return &CreateInterfaceInternal;
 }
 

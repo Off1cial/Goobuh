@@ -1,5 +1,7 @@
-#ifndef __NET_H__
-#define __NET_H__
+#ifndef NET_H
+#define NET_H
+
+#include "core/dbg.h"
 
 #ifdef _WIN32
     /* FIX: Define WIN32_LEAN_AND_MEAN to exclude unneeded Windows headers (like Fibers) */
@@ -19,13 +21,22 @@
 
 #include "shared/defs.h"
 
-
+// Net socket types
+enum 
+{
+    NS_CLIENT = 0,
+    NS_SERVER,
+};
 
 typedef struct netaddr_t
 {
     uint32_t ip;
     uint16_t port;
 
+    FORCEINLINE uint8_t operator[](int index){
+        Assert( 0 <= index && index <= 3);
+        return (uint8_t)(ip >> (3 - index));
+    }
     FORCEINLINE bool operator== (const netaddr_t& other)
     {
         return (other.ip == ip) && (other.port == port);
@@ -34,12 +45,13 @@ typedef struct netaddr_t
     {
         return !((*this)==other);
     }
-
-    bool FromString (const char *address) const;
-
-    void ToString (char* out, int n);
-
 } netaddr_t;
+
+bool NET_Init( void );
+void NET_Shutdown( void );
+
+const char* NET_AddrToString( netaddr_t addr );
+netaddr_t NET_AddrFromString( const char* addr, uint16_t port );
 
 extern netaddr_t net_local_addr;
 

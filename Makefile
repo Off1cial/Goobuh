@@ -9,7 +9,7 @@ build-release:
 	cmake --build build-release -j$(nproc)
 
 run: build
-	./bin/launcher
+	./bin/launcher -shinyballs
 
 run-release: build-release
 	./bin/launcher

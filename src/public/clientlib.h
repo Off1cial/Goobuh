@@ -3,11 +3,15 @@
 
 #include "inputsystem/input.h"
 
+// Forward declaration
+class ConVar;
+
+class IInputSystem;
 // A purely abstract class
 class IClientLib
 {
 public:
-    virtual int Init() = 0;
+    virtual int Init( CreateInterfaceFn engineFactory ) = 0;
     virtual void Shutdown( void ) = 0;
 
     virtual void IN_ActivateMouse( void ) = 0;

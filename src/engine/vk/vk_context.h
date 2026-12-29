@@ -22,9 +22,17 @@ public:
     Rc<VulkanDevice> device() const {
         return m_device;
     }
+
+    SDL_Window* window() const {
+        return m_window;
+    }
     
 
     void operator=( VulkanContext& ) = delete;
+    
+
+    void StartFrame();
+    void EndFrame();
 
     void main_loop();
 
@@ -63,6 +71,16 @@ private:
     Rc<VulkanShader> m_test_shader;
 
     SDL_Window* m_window = nullptr;
+
+    struct VulkanState{
+        VulkanFrame *pCurrentFrame = NULL;
+        Rc<VulkanCommandList> pCurrentList;
+
+        VkImage currentImage = VK_NULL_HANDLE;
+        uint32_t iCurrentImageIndex = 0;
+        VkCommandBuffer currentCmd = VK_NULL_HANDLE;
+    } m_state;
+
 private:
     static constexpr int c_api_version = VK_API_VERSION_1_4;
     static constexpr VkFormat c_texture_format = VK_FORMAT_R8G8B8_UNORM;

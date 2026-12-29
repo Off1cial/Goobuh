@@ -1,6 +1,7 @@
-#include "clientlib.h"
+#include "core/dbg.h"
 #include "shared/interface.h"
 
+#include "clientlib.h"
 
 IClientLib *g_ClientLib = NULL;
 HMODULE clientModule = NULL;
@@ -27,6 +28,11 @@ bool ClientLib_Load( void )
     
     int code = 0;
     g_ClientLib = (IClientLib*)factory("ClientVersion0", &code);
+    
+    CreateInterfaceFn engineFactory = Sys_GetFactoryThis();
+    Msg("Engine factory: %p\n", engineFactory);
+    g_ClientLib->Init( engineFactory );
+
     return NULL != g_ClientLib;
 
 #undef CLPATH

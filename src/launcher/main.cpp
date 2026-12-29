@@ -6,6 +6,7 @@
 #include "shared/interface.h"
 #include "public/enginelib.h"
 
+
 IEngineLib* g_EngineLib = NULL;
 
 
@@ -54,6 +55,7 @@ int main(int argc, char *argv[])
     my_vector.AddToHead(2);
 
     printf("Hello, world!\nHas -hello = %d\n", CommandLine->HasParam("-hello"));
+
 
     LoadEngine();
     if (g_EngineLib){

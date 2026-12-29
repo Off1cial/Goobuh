@@ -1,12 +1,16 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_mouse.h>
+#include <SDL3/SDL_video.h>
 
 #include "shared/interface.h"
 #include "public/inputsystem/inputsystem.h"
 #include "public/inputsystem/input.h"
+
+
 #include "input/input.h"
 #include "core/dbg.h"
 
+#include "keys.h"
 
 
 EXPOSE_INTERFACE( CInputSystem, IInputSystem, INPUTSYSTEM_INTERFACE_NAME );
@@ -22,6 +26,7 @@ WindowData s_sWindowData{};
 void CInputSystem::AttachWindow( Window* win )
 {
     m_pWindow = win;
+    Msg("CInputSystem::AttachWindow()\n");
 }
 
 void CInputSystem::ActivateMouse()
@@ -31,6 +36,7 @@ void CInputSystem::ActivateMouse()
     
     SDL_Window* sdl = reinterpret_cast<SDL_Window*>(m_pWindow);
     SDL_SetWindowRelativeMouseMode( sdl, true );
+    m_bMouseActivated = true;
 }
 
 void CInputSystem::DeactivateMouse()
@@ -40,6 +46,8 @@ void CInputSystem::DeactivateMouse()
 
     SDL_Window* sdl = reinterpret_cast<SDL_Window*>(m_pWindow);
     SDL_SetWindowRelativeMouseMode( sdl, false );
+    CentreMousePosition();
+    m_bMouseActivated = false;
 }
 
 void CInputSystem::GetMousePosition( float *x, float *y )
@@ -57,6 +65,16 @@ void CInputSystem::SetMousePosition(int x, int y)
             );
 
     SDL_WarpMouseInWindow( reinterpret_cast<SDL_Window*>(m_pWindow), x, y );
+}
+
+void CInputSystem::CentreMousePosition()
+{
+    SDL_GetWindowSizeInPixels(
+            (SDL_Window*)m_pWindow,
+            &s_sWindowData.width,
+            &s_sWindowData.height
+            );
+    SetMousePosition(s_sWindowData.width * 0.5, s_sWindowData.height * 0.5);
 }
 
 InputEvent_t& CInputSystem::LatestEvent()
@@ -99,4 +117,5 @@ void CInputSystem::Poll()
         }
     }
     m_latestEvent = event;
+    Key_Event(event);
 }

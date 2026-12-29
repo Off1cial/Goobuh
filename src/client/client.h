@@ -11,8 +11,9 @@ class CBaseClient : public IClientLib
 {
 public:
     // cl_main.c
-    int Init() override;
+    int Init( CreateInterfaceFn engineFactory ) override;
     void Shutdown() override;
+
 
     // cl_input.c
     void IN_ActivateMouse( void ) override;

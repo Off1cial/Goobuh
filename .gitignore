@@ -7,4 +7,3 @@ build-vs/
 bin/
 cmake-build-debug/
 resource/shaders/spirv/
-

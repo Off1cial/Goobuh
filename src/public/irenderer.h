@@ -3,6 +3,9 @@
 
 class model_t;
 class Vector;
+
+#define RENDERER_INTERFACE_VERSION "IRendererVersion0"
+
 class IRenderSystem
 {
 public:
@@ -15,8 +18,10 @@ public:
 
     virtual void StartFrame( void ) = 0;
     virtual void EndFrame( void ) = 0;
+
+    virtual void* GetWindow( void ) const = 0;
+
     // Drawing primitives
-    
     virtual void DrawModel( model_t *mdl, Vector& origin ) = 0;
 };
 

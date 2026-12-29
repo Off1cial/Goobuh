@@ -4,14 +4,23 @@
 #include "public/irenderer.h"
 #include "vk/vk_context.h"
 
+class Window;
+
 class CRendererSystem : public IRenderSystem
 {
 public:
+    
+    //~CRendererSystem() { Shutdown(); }
+
+
     int Init( const char *pTitle, int minWidth, int winHeight ) override;
     void Shutdown( void ) override;
 
-    void StartFrame( void ) = 0;
-    void EndFrame( void ) = 0;
+    void StartFrame( void ) override;
+    void EndFrame( void ) override;
+
+    void* GetWindow( void ) const override;
+
 
     void DrawModel( model_t* mdl, Vector& origin ) override;
 private:

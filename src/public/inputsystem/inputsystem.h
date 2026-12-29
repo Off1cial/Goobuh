@@ -17,6 +17,8 @@ public:
     virtual void GetMousePosition( float *x, float *y ) = 0; 
     virtual void SetMousePosition( int x, int y ) = 0;
 
+    virtual void CentreMousePosition( void ) = 0;
+
     virtual void Poll( void ) = 0;
 
     virtual InputEvent_t& LatestEvent( void ) = 0;

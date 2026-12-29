@@ -75,12 +75,13 @@ bool VulkanContext::Initialise(const char *pTitle, uint16_t window_width, uint16
 
 bool VulkanContext::InitWindow(const char *title, int width, int height)
 {
+    /* Done by the engine
     if (!SDL_Init( SDL_INIT_VIDEO ))
     {
         Msg( ERROR_SDL "Failed to initialise video\n" );
         return false;
     }
-    
+    */
     m_window = SDL_CreateWindow( title, width, height, SDL_WINDOW_VULKAN);
     if (nullptr == m_window)
     {
@@ -267,6 +268,119 @@ void VulkanContext::transition_image(
 
 
 
+void VulkanContext::StartFrame()
+{  
+    m_state.pCurrentFrame = m_frames[m_frame % c_frames_in_flight].get();
+
+    VulkanFrame& frame = *m_state.pCurrentFrame;
+    VulkanQueue& gfxqueue = m_device->graphics_queue();
+    VulkanSwapchain& swapchain = m_device->swapchain();
+    VkDevice vkdev = m_device->handle();
+
+    // Reset frame slot
+    gfxqueue.wait(frame.graphics_value, UINT64_MAX);
+    for( uint32_t i = 0; i < frame.lists.size(); i++){
+        frame.lists[i]->reset();
+    }
+    frame.lists.clear();
+    frame.pool.reset();
+
+    // Fetch swapchain image
+    VkResult res = vkAcquireNextImageKHR(
+        vkdev, 
+        swapchain.handle, 
+        UINT64_MAX, 
+        frame.image_available, 
+        VK_NULL_HANDLE, 
+        &m_state.iCurrentImageIndex);
+
+    if (res == VK_ERROR_OUT_OF_DATE_KHR){
+        // The swapchain needs to be recreated
+        return;
+    }
+    
+    m_state.currentImage = swapchain.image_handles[m_state.iCurrentImageIndex];
+    VkImageView image_view = swapchain.image_views[m_state.iCurrentImageIndex];
+
+
+    // Record
+    // Is this slower than just using the raw vulkan handles
+    m_state.pCurrentList = new VulkanCommandList(m_device.ptr());
+    m_state.pCurrentList->begin(frame.pool);
+    m_state.currentCmd = m_state.pCurrentList->cmd();
+
+    transition_image(
+        m_state.currentCmd, m_state.currentImage, 
+        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, 0,
+        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,  VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT);
+
+    VkRenderingAttachmentInfo colour{};
+    colour.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+    colour.imageView = image_view;
+    colour.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+    colour.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+    colour.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+    colour.clearValue.color = {{0.4f, 0.4f, 0.4f}};
+
+    VkRenderingInfo renderinginfo{};
+    renderinginfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
+    renderinginfo.renderArea = {{0,0}, swapchain.extent };
+    renderinginfo.layerCount = 1;
+    renderinginfo.colorAttachmentCount = 1;
+    renderinginfo.pColorAttachments = &colour;
+
+    vkCmdBeginRendering(m_state.currentCmd, &renderinginfo);
+
+    m_state.pCurrentList->set_default_state(swapchain.extent);
+    m_state.pCurrentList->bind_shader(m_test_shader);
+
+    vkCmdDraw(m_state.currentCmd, 3, 1, 0, 0);
+}
+
+void VulkanContext::EndFrame()
+{
+    vkCmdEndRendering(m_state.currentCmd);
+    VulkanQueue& gfxqueue = m_device->graphics_queue();
+    // Prepare to submit and present
+    transition_image(
+        m_state.currentCmd, m_state.currentImage, 
+        VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+        VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT, VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT,
+        VK_PIPELINE_STAGE_2_NONE, 0);
+        
+    m_state.pCurrentList->end();
+    m_state.pCurrentFrame->lists.push_back(m_state.pCurrentList);
+
+    // Submit
+    VulkanSubmitInfo submitinfo{};
+    submitinfo.cmdlist = m_state.pCurrentList;
+    submitinfo.signal_binary = m_swapchain_finished[m_state.iCurrentImageIndex];
+    submitinfo.wait_binary = m_state.pCurrentFrame->image_available;
+    gfxqueue.submit(submitinfo, &m_state.pCurrentFrame->graphics_value);
+
+
+    // Present
+    VkPresentInfoKHR presentinfo{};
+    presentinfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+    presentinfo.waitSemaphoreCount = 1;
+    presentinfo.pWaitSemaphores = &m_swapchain_finished[m_state.iCurrentImageIndex];
+    presentinfo.swapchainCount = 1;
+    presentinfo.pSwapchains = &m_device->swapchain().handle;
+    presentinfo.pImageIndices = &m_state.iCurrentImageIndex;
+    VkResult res = gfxqueue.present(presentinfo);
+
+    if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR){
+        // REBUILD SWAPCHAIN
+    }
+
+    m_frame++;
+
+
+
+}
+
+/*
 void VulkanContext::main_loop()
 {
     VulkanFrame& frame = *m_frames[m_frame % c_frames_in_flight];
@@ -370,3 +484,4 @@ void VulkanContext::main_loop()
 
     m_frame++;
 }
+*/
