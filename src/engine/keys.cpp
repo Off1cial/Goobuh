@@ -65,10 +65,10 @@ static bool FilterKey( const InputEvent_t& event, KeyTarget_t target, FilterKeyF
 
 static bool HandleClientKey( const InputEvent_t& event)
 {
-    printf("Client key my beloved\n"); 
     KeyCode_t code = (KeyCode_t)event.data[0];
     // If the client DLL is present  and the client input parsed it correctly
     if (g_ClientLib && g_ClientLib->IN_KeyEvent( event.type, code, s_pKeyInfo[code].binding )){
+        printf("Client key my beloved\n"); 
         return true; // Successfully filtered, tell the engine to return the KeyUp to the client
     }
     return false;

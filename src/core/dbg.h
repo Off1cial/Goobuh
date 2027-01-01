@@ -7,7 +7,9 @@
 #define Msg( ... ) _MsgInternal( __VA_ARGS__ )
 #else
 #define Assert( _exp ) (void*)0
-#define Msg( fmt, ... ) (void*)0
+#define Msg( ... ) (void*)0
+#pragma GCC diagnostic ignored "-Wunused-value"
+ 
 #endif
 
 #define ERROR_SHADERCOMPILE "[ShaderCompilation]: "

@@ -48,7 +48,11 @@ int CEngine::Init( void )
 
     m_pRenderSystem->Init("Engine", 640, 480);
 
-    ClientLib_Load();
+    if(!ClientLib_Load())
+    {
+        Msg("Failed to find client library!\n");
+        return false;
+    }
 
     NET_Init();
     return m_bRunning;

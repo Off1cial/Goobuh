@@ -12,6 +12,7 @@
     #include <winsock2.h>
     #include <ws2tcpip.h>
 #else
+#define SOCKET_INVALID -1
     #include <arpa/inet.h>
     #include <netinet/in.h>   /* sockaddr_in */
     #include <netdb.h>        /* getaddrinfo */
@@ -21,14 +22,39 @@
 
 #include "shared/defs.h"
 
+
+
+#define NET_MAX_PAYLOAD 4000
+#define NET_MAX_PACKET 4096
+
+#define NET_MAX_DATAGRAM_PAYLOAD 512
+#define NET_MIN_PACKET 16
+
+#define NET_DEFAULT_RATE 10000
+#define NET_MAX_RATE (5 * NET_DEFAULT_RATE)
+#define NET_MIN_RATE 100
+
+#define NET_SIGNON_TIMEOUT 30.0F
+
+typedef enum
+{
+    CONNECTION_STATE_DISCONNECTED,
+    CONNECTION_STATE_CONNECTED,
+} ConnectionState_t;
+
+
 // Net socket types
-enum 
+typedef enum 
 {
     NS_CLIENT = 0,
     NS_SERVER,
-};
+} netsocket_t;
 
-typedef struct netaddr_t
+typedef int netsockhandle_t;
+
+typedef struct netaddr_s netaddr_t;
+
+struct netaddr_s
 {
     uint32_t ip;
     uint16_t port;
@@ -45,7 +71,14 @@ typedef struct netaddr_t
     {
         return !((*this)==other);
     }
-} netaddr_t;
+
+    FORCEINLINE struct sockaddr_in ToSockAddrIPV4() const {
+        return (struct sockaddr_in)
+        {.sin_family = AF_INET, 
+            .sin_port = htons(port), 
+            .sin_addr.s_addr = htonl(ip)};    
+    }
+};
 
 bool NET_Init( void );
 void NET_Shutdown( void );

@@ -32,7 +32,6 @@ bool ClientLib_Load( void )
     CreateInterfaceFn engineFactory = Sys_GetFactoryThis();
     Msg("Engine factory: %p\n", engineFactory);
     g_ClientLib->Init( engineFactory );
-
     return NULL != g_ClientLib;
 
 #undef CLPATH

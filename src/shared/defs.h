@@ -1,6 +1,7 @@
 #ifndef DEFS_H
 #define DEFS_H
 
+#include <memory>
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
@@ -40,6 +41,19 @@
 #define CLAMP( val, lb, ub ) (MAX(MIN(val, ub), lb))
 
 #ifdef __cplusplus
+
+template <typename T>
+inline bool IsPowerOfTwo( T x )
+{
+    return ( x & (x - (T)1) ) == (T)0;
+}
+
+template <typename T>
+inline T AlignValue( T value, uintptr_t alignment )
+{
+    return (T) ( ((uintptr_t)value + alignment - 1) & ~(alignment - 1));
+}
+
 #define DECLARE_CLASS(derived, base) \
     using ThisClass = derived; \
     using BaseClass = base;

@@ -1,6 +1,9 @@
 #ifndef TYPES_H
 #define TYPES_H
 
+#include <stdint.h>
+#include <ctype.h>
+
 typedef unsigned char byte;
 
 
